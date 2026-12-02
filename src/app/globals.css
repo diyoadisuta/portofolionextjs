@@ -122,13 +122,6 @@ a, button {
   }
 }
 
-@media (min-width: 1280px) {
-  .gallery-grid {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 2rem;
-  }
-}
-
 .gallery-item {
   transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1),
               box-shadow 0.5s cubic-bezier(0.4, 0, 0.2, 1);

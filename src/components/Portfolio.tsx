@@ -1,7 +1,11 @@
 'use client';
 
 import { motion, AnimatePresence } from 'framer-motion';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useCms } from './CmsProvider';
+import Pagination from './Pagination';
+
+const ITEMS_PER_PAGE = 6;
 
 // --- Language Color Map ---
 const LANGUAGE_COLORS: Record<string, string> = {
@@ -23,7 +27,6 @@ const LANGUAGE_COLORS: Record<string, string> = {
   Shell: '#89e051',
 };
 
-// --- Language Icon SVG Paths ---
 function LanguageIcon({ language }: { language: string | null }) {
   if (!language) {
     return (
@@ -43,7 +46,6 @@ function LanguageIcon({ language }: { language: string | null }) {
   );
 }
 
-// --- Star SVG ---
 function StarIcon() {
   return (
     <svg className="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor">
@@ -52,7 +54,6 @@ function StarIcon() {
   );
 }
 
-// --- Fork SVG ---
 function ForkIcon() {
   return (
     <svg className="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor">
@@ -61,7 +62,6 @@ function ForkIcon() {
   );
 }
 
-// --- External Link SVG ---
 function ExternalLinkIcon() {
   return (
     <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -72,7 +72,6 @@ function ExternalLinkIcon() {
   );
 }
 
-// --- GitHub SVG ---
 function GitHubIcon({ className = 'w-5 h-5' }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="currentColor">
@@ -84,6 +83,7 @@ function GitHubIcon({ className = 'w-5 h-5' }: { className?: string }) {
 interface GitHubRepo {
   id: number;
   name: string;
+  originalName?: string;
   fullName: string;
   url: string;
   description: string | null;
@@ -100,82 +100,6 @@ interface GitHubRepo {
   featured?: boolean;
 }
 
-// --- Custom metadata mapping to highlight Informatics Engineering skills ---
-interface CustomRepoMetadata {
-  titleOverride?: string;
-  descriptionOverride?: string;
-  topicsOverride?: string[];
-  customCategory?: string;
-  featured?: boolean;
-}
-
-const REPO_METADATA: Record<string, CustomRepoMetadata> = {
-  SistemInformasiGadaiBiru: {
-    titleOverride: 'Gadai Biru Enterprise System',
-    descriptionOverride: 'Sistem informasi pergadaian komprehensif berbasis web dengan pelacakan transaksi keuangan real-time, neraca saldo otomatis, dan kontrol akses berotoritas.',
-    topicsOverride: ['Next.js', 'TypeScript', 'TailwindCSS', 'Finance System', 'PostgreSQL'],
-    customCategory: '💻 Featured Web App',
-    featured: true,
-  },
-  'scale-pos': {
-    titleOverride: 'Scale Point of Sale',
-    descriptionOverride: 'Aplikasi kasir (POS) multi-cabang berkinerja tinggi. Dirancang dengan state management modular untuk proses checkout secepat kilat dan manajemen stok dinamis.',
-    topicsOverride: ['React', 'TypeScript', 'Next.js', 'State Management', 'POS System'],
-    customCategory: '🛍️ Featured POS',
-    featured: true,
-  },
-  univpos: {
-    titleOverride: 'UnivPOS Management',
-    descriptionOverride: 'Platform kasir ritel mandiri yang disesuaikan untuk manajemen merchant kampus, lengkap dengan riwayat penjualan harian dan alert restock produk.',
-    topicsOverride: ['Next.js', 'TypeScript', 'TailwindCSS', 'Database Management'],
-    customCategory: '🛍️ Business App',
-    featured: true,
-  },
-  Moodiometry: {
-    titleOverride: 'Moodiometry Android App',
-    descriptionOverride: 'Aplikasi pelacak emosi/kesehatan mental cerdas (Bangkit Academy 2024 Capstone Project) yang dibuat dengan Kotlin, terintegrasi API prediksi Machine Learning.',
-    topicsOverride: ['Kotlin', 'Android SDK', 'Bangkit Capstone', 'ML Integration'],
-    customCategory: '📱 Mobile & AI',
-    featured: true,
-  },
-  TaskWise: {
-    titleOverride: 'TaskWise Board',
-    descriptionOverride: 'Sistem manajemen tugas interaktif bertipe SaaS, memudahkan kolaborasi workflow developer dengan drag-and-drop board yang responsif.',
-    topicsOverride: ['TypeScript', 'Next.js', 'Drag-and-Drop', 'Productivity'],
-    customCategory: '📝 SaaS App',
-    featured: false,
-  },
-  VirgiGames: {
-    titleOverride: 'VirgiGames Hub',
-    descriptionOverride: 'Pusat eksplorasi dan basis data game interaktif dengan filter multi-kategori dan antarmuka dinamis modern.',
-    topicsOverride: ['JavaScript', 'HTML5', 'Game Database', 'Frontend Dev'],
-    customCategory: '🎮 Web Project',
-    featured: false,
-  },
-  CNN_PengenalanGambar: {
-    titleOverride: 'Image Classifier (CNN)',
-    descriptionOverride: 'Model Computer Vision menggunakan Convolutional Neural Networks untuk ekstraksi fitur dan klasifikasi objek presisi tinggi.',
-    topicsOverride: ['Python', 'Jupyter Notebook', 'TensorFlow', 'Deep Learning'],
-    customCategory: '🧠 Deep Learning',
-    featured: false,
-  },
-  CNN_TextClassification: {
-    titleOverride: 'Text Classifier (NLP)',
-    descriptionOverride: 'Model pemrosesan bahasa alami (NLP) berbasis jaringan saraf tiruan untuk mengkategorikan teks dan memprediksi sentimen opini.',
-    topicsOverride: ['Python', 'NLP', 'TensorFlow', 'AI Modelling'],
-    customCategory: '🧠 NLP / AI',
-    featured: false,
-  },
-  'K-Mean_Clustering': {
-    titleOverride: 'K-Means Customer Segment',
-    descriptionOverride: 'Analisis segmentasi audiens tak terarah (unsupervised learning) menggunakan K-Means Clustering untuk profiling demografi bisnis.',
-    topicsOverride: ['Python', 'Jupyter Notebook', 'Scikit-Learn', 'Data Analytics'],
-    customCategory: '📊 Data Science',
-    featured: false,
-  },
-};
-
-// --- Time Ago Helper ---
 function timeAgo(dateString: string): string {
   const date = new Date(dateString);
   const now = new Date();
@@ -190,75 +114,121 @@ function timeAgo(dateString: string): string {
   return `${Math.floor(diffDays / 365)} year${Math.floor(diffDays / 365) > 1 ? 's' : ''} ago`;
 }
 
-// --- Format Repo Size ---
 function formatSize(sizeKB: number): string {
   if (sizeKB < 1024) return `${sizeKB} KB`;
   return `${(sizeKB / 1024).toFixed(1)} MB`;
 }
 
 export default function Portfolio() {
-  const [repos, setRepos] = useState<GitHubRepo[]>([]);
+  const { content } = useCms();
+  const { githubConfig, repoOverrides } = content;
+
+  const [rawRepos, setRawRepos] = useState<GitHubRepo[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedFilter, setSelectedFilter] = useState<string>('All');
+  const [currentPage, setCurrentPage] = useState<number>(1);
   const [selectedRepo, setSelectedRepo] = useState<GitHubRepo | null>(null);
   const [hoveredId, setHoveredId] = useState<number | null>(null);
+  const sectionRef = useRef<HTMLElement | null>(null);
 
-  // Fetch repos from our API route
   const fetchRepos = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
-      const res = await fetch('/api/github');
+      const query = githubConfig.username
+        ? `?username=${encodeURIComponent(githubConfig.username)}`
+        : '';
+      const res = await fetch(`/api/github${query}`);
       if (!res.ok) throw new Error('Failed to fetch');
       const data: GitHubRepo[] = await res.json();
-
-      // Merge and enrich data with custom metadata
-      const enrichedRepos = data.map((repo) => {
-        const customMeta = REPO_METADATA[repo.name];
-        if (customMeta) {
-          return {
-            ...repo,
-            name: customMeta.titleOverride || repo.name,
-            description: customMeta.descriptionOverride || repo.description,
-            topics: customMeta.topicsOverride || repo.topics,
-            customCategory: customMeta.customCategory,
-            featured: customMeta.featured || false,
-          };
-        }
-        return {
-          ...repo,
-          featured: false,
-        };
-      });
-
-      // Sort: Featured items first, then by push date
-      const sortedRepos = enrichedRepos.sort((a, b) => {
-        if (a.featured && !b.featured) return -1;
-        if (!a.featured && b.featured) return 1;
-        return new Date(b.pushedAt).getTime() - new Date(a.pushedAt).getTime();
-      });
-
-      setRepos(sortedRepos);
+      setRawRepos(data);
     } catch {
       setError('Unable to load repositories. Please try again later.');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [githubConfig.username]);
 
   useEffect(() => {
     fetchRepos();
   }, [fetchRepos]);
 
-  // Extract unique languages for filter tabs
-  const languages = ['All', ...Array.from(new Set(repos.map((r) => r.language).filter(Boolean) as string[]))];
+  // Merge GitHub repos with CMS repoOverrides
+  const repos = useMemo(() => {
+    const overrideMap = new Map(repoOverrides.map((o) => [o.repo_name, o]));
 
-  // Filtered repos
-  const filteredRepos =
-    selectedFilter === 'All' ? repos : repos.filter((r) => r.language === selectedFilter);
+    const enriched = rawRepos
+      .filter((repo) => {
+        const override = overrideMap.get(repo.name);
+        return !override?.excluded;
+      })
+      .map((repo) => {
+        const override = overrideMap.get(repo.name);
+        if (override) {
+          return {
+            ...repo,
+            originalName: repo.name,
+            name: override.title_override || repo.name,
+            description: override.description_override || repo.description,
+            topics:
+              override.topics_override && override.topics_override.length > 0
+                ? override.topics_override
+                : repo.topics,
+            customCategory: override.custom_category || undefined,
+            featured: Boolean(override.featured),
+          };
+        }
+        return {
+          ...repo,
+          originalName: repo.name,
+          featured: false,
+        };
+      });
 
-  // Close modal on escape keypress
+    return enriched.sort((a, b) => {
+      if (a.featured && !b.featured) return -1;
+      if (!a.featured && b.featured) return 1;
+      return new Date(b.pushedAt).getTime() - new Date(a.pushedAt).getTime();
+    });
+  }, [rawRepos, repoOverrides]);
+
+  const languages = useMemo(
+    () => [
+      'All',
+      ...Array.from(new Set(repos.map((r) => r.language).filter(Boolean) as string[])),
+    ],
+    [repos]
+  );
+
+  const filteredRepos = useMemo(
+    () =>
+      selectedFilter === 'All'
+        ? repos
+        : repos.filter((r) => r.language === selectedFilter),
+    [repos, selectedFilter]
+  );
+
+  // Reset to page 1 when filter changes
+  const handleFilterChange = (lang: string) => {
+    setSelectedFilter(lang);
+    setCurrentPage(1);
+  };
+
+  // Keep currentPage in bounds if filteredRepos shrinks
+  const totalPages = Math.max(1, Math.ceil(filteredRepos.length / ITEMS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+
+  const paginatedRepos = useMemo(() => {
+    const start = (safePage - 1) * ITEMS_PER_PAGE;
+    return filteredRepos.slice(start, start + ITEMS_PER_PAGE);
+  }, [filteredRepos, safePage]);
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setSelectedRepo(null);
@@ -269,6 +239,7 @@ export default function Portfolio() {
 
   return (
     <section
+      ref={sectionRef}
       id="portfolio"
       className="py-32 md:py-40 px-6 lg:px-8 bg-slate-900/40 relative overflow-hidden scroll-mt-32"
     >
@@ -288,16 +259,16 @@ export default function Portfolio() {
           <div className="inline-flex items-center gap-2.5 px-4 py-1.5 bg-purple-500/10 border border-purple-500/20 rounded-full mb-6">
             <GitHubIcon className="w-4 h-4 text-purple-400" />
             <span className="text-xs font-bold tracking-wider uppercase text-purple-300">
-              Live from GitHub
+              {githubConfig.badgeText}
             </span>
             <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse" />
           </div>
           <h2 className="text-5xl md:text-6xl font-bold mb-4 bg-clip-text text-transparent bg-gradient-to-r from-purple-400 via-pink-400 to-rose-400">
-            Portfolio Showcase
+            {githubConfig.heading}
           </h2>
           <div className="w-24 h-1 bg-gradient-to-r from-purple-500 to-pink-500 mx-auto mb-6 rounded-full" />
           <p className="text-xl text-gray-400 max-w-2xl mx-auto">
-            My open-source projects and repositories, synced directly from GitHub in real-time.
+            {githubConfig.subtitle}
           </p>
         </motion.div>
 
@@ -319,7 +290,7 @@ export default function Portfolio() {
               return (
                 <motion.button
                   key={lang}
-                  onClick={() => setSelectedFilter(lang)}
+                  onClick={() => handleFilterChange(lang)}
                   className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-300 border flex items-center gap-2 ${
                     isActive
                       ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white border-transparent shadow-lg shadow-purple-500/20'
@@ -348,7 +319,7 @@ export default function Portfolio() {
         {/* Loading State */}
         {loading && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {[...Array(6)].map((_, i) => (
+            {[...Array(ITEMS_PER_PAGE)].map((_, i) => (
               <div
                 key={i}
                 className="rounded-2xl glass-panel border border-white/5 p-6 animate-pulse"
@@ -397,154 +368,163 @@ export default function Portfolio() {
           </motion.div>
         )}
 
-        {/* Repository Cards Grid */}
+        {/* Repository Cards Grid (Paginated) */}
         {!loading && !error && (
-          <motion.div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" layout>
-            <AnimatePresence mode="popLayout">
-              {filteredRepos.map((repo, index) => (
-                <motion.div
-                  key={repo.id}
-                  layout
-                  initial={{ opacity: 0, y: 20, scale: 0.95 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -10, scale: 0.95 }}
-                  transition={{ duration: 0.4, delay: index * 0.05 }}
-                  onClick={() => setSelectedRepo(repo)}
-                  onMouseEnter={() => setHoveredId(repo.id)}
-                  onMouseLeave={() => setHoveredId(null)}
-                  className={`group cursor-pointer relative rounded-2xl glass-panel border shadow-xl hover:border-purple-500/40 transition-all duration-500 overflow-hidden ${
-                    repo.featured ? 'border-purple-500/25 bg-slate-900/50' : 'border-white/5'
-                  }`}
-                >
-                  {/* Gradient top border accent */}
-                  <div
-                    className="absolute top-0 left-0 right-0 h-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                    style={{
-                      background: `linear-gradient(90deg, ${LANGUAGE_COLORS[repo.language || ''] || '#a855f7'}, #ec4899)`,
-                    }}
-                  />
+          <>
+            <motion.div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" layout>
+              <AnimatePresence mode="popLayout">
+                {paginatedRepos.map((repo, index) => (
+                  <motion.div
+                    key={repo.id}
+                    layout
+                    initial={{ opacity: 0, y: 20, scale: 0.95 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                    transition={{ duration: 0.35, delay: index * 0.04 }}
+                    onClick={() => setSelectedRepo(repo)}
+                    onMouseEnter={() => setHoveredId(repo.id)}
+                    onMouseLeave={() => setHoveredId(null)}
+                    className={`group cursor-pointer relative rounded-2xl glass-panel border shadow-xl hover:border-purple-500/40 transition-all duration-500 overflow-hidden ${
+                      repo.featured ? 'border-purple-500/25 bg-slate-900/50' : 'border-white/5'
+                    }`}
+                  >
+                    {/* Gradient top border accent */}
+                    <div
+                      className="absolute top-0 left-0 right-0 h-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                      style={{
+                        background: `linear-gradient(90deg, ${LANGUAGE_COLORS[repo.language || ''] || '#a855f7'}, #ec4899)`,
+                      }}
+                    />
 
-                  {/* Hover glow effect */}
-                  <div
-                    className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"
-                    style={{
-                      background: `radial-gradient(600px circle at ${
-                        hoveredId === repo.id ? '50% 0%' : '50% 50%'
-                      }, ${LANGUAGE_COLORS[repo.language || ''] || '#a855f7'}08, transparent 40%)`,
-                    }}
-                  />
+                    {/* Hover glow effect */}
+                    <div
+                      className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"
+                      style={{
+                        background: `radial-gradient(600px circle at ${
+                          hoveredId === repo.id ? '50% 0%' : '50% 50%'
+                        }, ${LANGUAGE_COLORS[repo.language || ''] || '#a855f7'}08, transparent 40%)`,
+                      }}
+                    />
 
-                  <div className="relative p-6">
-                    {/* Header: Icon + Name + Links */}
-                    <div className="flex items-start justify-between mb-4">
-                      <div className="flex items-center gap-3">
-                        <div
-                          className="w-10 h-10 rounded-xl flex items-center justify-center border border-white/10 shadow-lg transition-transform duration-300 group-hover:scale-110"
-                          style={{
-                            background: `linear-gradient(135deg, ${LANGUAGE_COLORS[repo.language || ''] || '#a855f7'}20, ${LANGUAGE_COLORS[repo.language || ''] || '#a855f7'}05)`,
-                          }}
-                        >
-                          <GitHubIcon className="w-5 h-5 text-gray-300 group-hover:text-white transition-colors" />
+                    <div className="relative p-6">
+                      {/* Header: Icon + Name + Links */}
+                      <div className="flex items-start justify-between mb-4">
+                        <div className="flex items-center gap-3">
+                          <div
+                            className="w-10 h-10 rounded-xl flex items-center justify-center border border-white/10 shadow-lg transition-transform duration-300 group-hover:scale-110"
+                            style={{
+                              background: `linear-gradient(135deg, ${LANGUAGE_COLORS[repo.language || ''] || '#a855f7'}20, ${LANGUAGE_COLORS[repo.language || ''] || '#a855f7'}05)`,
+                            }}
+                          >
+                            <GitHubIcon className="w-5 h-5 text-gray-300 group-hover:text-white transition-colors" />
+                          </div>
+                          <div>
+                            {repo.customCategory && (
+                              <div className="text-[10px] font-extrabold uppercase tracking-wider text-purple-400 mb-1">
+                                {repo.customCategory}
+                              </div>
+                            )}
+                            <h3 className="text-base font-bold text-white group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-purple-300 group-hover:to-pink-300 transition-all duration-300 leading-tight">
+                              {repo.name}
+                            </h3>
+                            <span className="text-[11px] text-slate-500 font-mono">
+                              {repo.fullName}
+                            </span>
+                          </div>
                         </div>
-                        <div>
-                          {repo.customCategory && (
-                            <div className="text-[10px] font-extrabold uppercase tracking-wider text-purple-400 mb-1">
-                              {repo.customCategory}
-                            </div>
+
+                        {/* External links */}
+                        <div className="flex gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                          {repo.homepage && (
+                            <a
+                              href={repo.homepage}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={(e) => e.stopPropagation()}
+                              className="w-8 h-8 rounded-lg bg-slate-800/80 hover:bg-purple-500/30 flex items-center justify-center text-slate-400 hover:text-white transition-all border border-white/5"
+                              title="Live Demo"
+                            >
+                              <ExternalLinkIcon />
+                            </a>
                           )}
-                          <h3 className="text-base font-bold text-white group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-purple-300 group-hover:to-pink-300 transition-all duration-300 leading-tight">
-                            {repo.name}
-                          </h3>
-                          <span className="text-[11px] text-slate-500 font-mono">
-                            {repo.fullName}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* External links */}
-                      <div className="flex gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                        {repo.homepage && (
                           <a
-                            href={repo.homepage}
+                            href={repo.url}
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={(e) => e.stopPropagation()}
                             className="w-8 h-8 rounded-lg bg-slate-800/80 hover:bg-purple-500/30 flex items-center justify-center text-slate-400 hover:text-white transition-all border border-white/5"
-                            title="Live Demo"
+                            title="View Source"
                           >
-                            <ExternalLinkIcon />
+                            <GitHubIcon className="w-4 h-4" />
                           </a>
-                        )}
-                        <a
-                          href={repo.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={(e) => e.stopPropagation()}
-                          className="w-8 h-8 rounded-lg bg-slate-800/80 hover:bg-purple-500/30 flex items-center justify-center text-slate-400 hover:text-white transition-all border border-white/5"
-                          title="View Source"
-                        >
-                          <GitHubIcon className="w-4 h-4" />
-                        </a>
+                        </div>
                       </div>
-                    </div>
 
-                    {/* Description */}
-                    <p className="text-sm text-gray-400 mb-5 line-clamp-2 leading-relaxed min-h-[2.5rem]">
-                      {repo.description || 'No description provided.'}
-                    </p>
+                      {/* Description */}
+                      <p className="text-sm text-gray-400 mb-5 line-clamp-2 leading-relaxed min-h-[2.5rem]">
+                        {repo.description || 'No description provided.'}
+                      </p>
 
-                    {/* Topics */}
-                    {repo.topics.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 mb-5">
-                        {repo.topics.slice(0, 4).map((topic) => (
-                          <span
-                            key={topic}
-                            className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-purple-500/10 text-purple-300 border border-purple-500/15 rounded-md"
-                          >
-                            {topic}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-
-                    {/* Footer: Language + Stats */}
-                    <div className="flex items-center justify-between pt-4 border-t border-slate-800/80">
-                      {/* Language */}
-                      <div className="flex items-center gap-2">
-                        {repo.language && (
-                          <>
-                            <LanguageIcon language={repo.language} />
-                            <span className="text-xs font-semibold text-gray-300">
-                              {repo.language}
+                      {/* Topics */}
+                      {repo.topics.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5 mb-5">
+                          {repo.topics.slice(0, 4).map((topic) => (
+                            <span
+                              key={topic}
+                              className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-purple-500/10 text-purple-300 border border-purple-500/15 rounded-md"
+                            >
+                              {topic}
                             </span>
-                          </>
-                        )}
-                      </div>
+                          ))}
+                        </div>
+                      )}
 
-                      {/* Stats */}
-                      <div className="flex items-center gap-4 text-xs text-slate-500">
-                        {repo.stars > 0 && (
-                          <span className="flex items-center gap-1 hover:text-amber-400 transition-colors">
-                            <StarIcon />
-                            {repo.stars}
+                      {/* Footer: Language + Stats */}
+                      <div className="flex items-center justify-between pt-4 border-t border-slate-800/80">
+                        <div className="flex items-center gap-2">
+                          {repo.language && (
+                            <>
+                              <LanguageIcon language={repo.language} />
+                              <span className="text-xs font-semibold text-gray-300">
+                                {repo.language}
+                              </span>
+                            </>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-4 text-xs text-slate-500">
+                          {repo.stars > 0 && (
+                            <span className="flex items-center gap-1 hover:text-amber-400 transition-colors">
+                              <StarIcon />
+                              {repo.stars}
+                            </span>
+                          )}
+                          {repo.forks > 0 && (
+                            <span className="flex items-center gap-1 hover:text-purple-400 transition-colors">
+                              <ForkIcon />
+                              {repo.forks}
+                            </span>
+                          )}
+                          <span className="text-[11px] text-slate-600">
+                            {timeAgo(repo.pushedAt)}
                           </span>
-                        )}
-                        {repo.forks > 0 && (
-                          <span className="flex items-center gap-1 hover:text-purple-400 transition-colors">
-                            <ForkIcon />
-                            {repo.forks}
-                          </span>
-                        )}
-                        <span className="text-[11px] text-slate-600">
-                          {timeAgo(repo.pushedAt)}
-                        </span>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </motion.div>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </motion.div>
+
+            {/* Pagination */}
+            <Pagination
+              currentPage={safePage}
+              totalItems={filteredRepos.length}
+              itemsPerPage={ITEMS_PER_PAGE}
+              onPageChange={handlePageChange}
+              itemLabel="repositories"
+            />
+          </>
         )}
 
         {/* View All on GitHub CTA */}
@@ -552,12 +532,12 @@ export default function Portfolio() {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
+            transition={{ duration: 0.6, delay: 0.2 }}
             viewport={{ once: true }}
-            className="text-center mt-16"
+            className="text-center mt-12"
           >
             <motion.a
-              href="https://github.com/diyoadisuta"
+              href={`https://github.com/${githubConfig.username || 'diyoadisuta'}`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-3 px-8 py-4 bg-slate-800/60 backdrop-blur border border-slate-700 hover:border-purple-500/50 text-gray-300 hover:text-white rounded-2xl font-bold tracking-wide transition-all duration-300 group"
@@ -601,14 +581,12 @@ export default function Portfolio() {
               transition={{ type: 'spring', stiffness: 300, damping: 25 }}
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Modal Header with gradient */}
               <div
                 className="relative p-8 pb-6"
                 style={{
                   background: `linear-gradient(135deg, ${LANGUAGE_COLORS[selectedRepo.language || ''] || '#a855f7'}15, transparent 60%)`,
                 }}
               >
-                {/* Close Button */}
                 <button
                   onClick={() => setSelectedRepo(null)}
                   className="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-800/80 hover:bg-slate-700 text-white flex items-center justify-center border border-white/5 transition-colors focus:outline-none"
@@ -646,9 +624,7 @@ export default function Portfolio() {
                 </p>
               </div>
 
-              {/* Modal Body */}
               <div className="p-8 pt-2 space-y-6">
-                {/* Stats Grid */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {[
                     {
@@ -691,7 +667,6 @@ export default function Portfolio() {
                   ))}
                 </div>
 
-                {/* Timeline Info */}
                 <div className="space-y-3 border-t border-slate-800 pt-5">
                   <h4 className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-3">
                     Timeline
@@ -710,7 +685,6 @@ export default function Portfolio() {
                   </div>
                 </div>
 
-                {/* Topics */}
                 {selectedRepo.topics.length > 0 && (
                   <div className="border-t border-slate-800 pt-5">
                     <h4 className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-3">
@@ -729,7 +703,6 @@ export default function Portfolio() {
                   </div>
                 )}
 
-                {/* Action Buttons */}
                 <div className="flex flex-wrap gap-3 border-t border-slate-800 pt-6">
                   <a
                     href={selectedRepo.url}

@@ -1,8 +1,12 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import { useCms } from './CmsProvider';
 
 export default function Hero() {
+  const { content } = useCms();
+  const { hero } = content;
+
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
@@ -72,7 +76,7 @@ export default function Hero() {
           >
             <span className="w-2 h-2 bg-purple-400 rounded-full animate-ping" />
             <span className="text-xs font-semibold tracking-wider uppercase text-purple-300">
-              Prepress & Packaging Specialist
+              {hero.badge}
             </span>
           </motion.div>
 
@@ -80,22 +84,22 @@ export default function Hero() {
             className="text-5xl md:text-7xl font-extrabold tracking-tight leading-[1.1] bg-clip-text text-transparent bg-gradient-to-r from-white via-purple-300 to-pink-400"
             variants={itemVariants}
           >
-            Dio Adista <br />
-            Laksono
+            {hero.firstName} <br />
+            {hero.lastName}
           </motion.h1>
 
           <motion.h2
             className="text-2xl md:text-3xl font-medium text-pink-300/90"
             variants={itemVariants}
           >
-            Graphic Design & Informatics Engineering Graduate
+            {hero.subtitle}
           </motion.h2>
 
           <motion.p
             className="text-base md:text-lg text-gray-400 leading-relaxed max-w-xl"
             variants={itemVariants}
           >
-            Prepress and Graphic Design Specialist with a proven track record in managing end-to-end print production workflows. Highly skilled in preparing print-ready files, ensuring precise color accuracy, and operating digital and offset printing machinery.
+            {hero.bio}
           </motion.p>
 
           {/* CTA Buttons */}
@@ -104,20 +108,20 @@ export default function Hero() {
             variants={itemVariants}
           >
             <motion.a
-              href="#portfolio"
+              href={hero.primaryCtaHref}
               className="px-8 py-4 bg-gradient-to-r from-purple-500 via-pink-500 to-rose-500 text-white rounded-xl font-bold tracking-wide shadow-lg shadow-purple-500/20 hover:shadow-2xl hover:shadow-purple-500/40 hover:brightness-110 hover:-translate-y-0.5 transition-all duration-300"
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.98 }}
             >
-              Explore Portfolio
+              {hero.primaryCtaLabel}
             </motion.a>
             <motion.a
-              href="#contact"
+              href={hero.secondaryCtaHref}
               className="px-8 py-4 bg-slate-900/50 backdrop-blur border border-slate-700 hover:border-pink-500/50 text-gray-300 hover:text-white rounded-xl font-bold tracking-wide transition-all duration-300 hover:-translate-y-0.5"
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.98 }}
             >
-              Get In Touch
+              {hero.secondaryCtaLabel}
             </motion.a>
           </motion.div>
         </motion.div>
@@ -130,7 +134,6 @@ export default function Hero() {
           transition={{ duration: 1, delay: 0.4, ease: [0.25, 1, 0.5, 1] as const }}
         >
           <div className="relative max-w-md mx-auto">
-            {/* Ambient glow behind photo */}
             <motion.div
               className="absolute inset-0 bg-gradient-to-br from-purple-500/30 via-pink-500/20 to-rose-500/30 rounded-3xl blur-[60px] scale-110"
               animate={{
@@ -145,33 +148,31 @@ export default function Hero() {
               }}
             />
 
-            {/* Gradient ring border */}
             <div className="relative p-[3px] rounded-3xl bg-gradient-to-br from-purple-500 via-pink-500 to-rose-500 shadow-2xl shadow-purple-500/20">
               <div className="rounded-[calc(1.5rem-3px)] overflow-hidden bg-slate-950">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="https://mvkgunsgbdrejgsxniwm.supabase.co/storage/v1/object/public/PortoBucket/FotoProfil.png"
-                  alt="Dio Adista Laksono"
+                  src={hero.photoUrl}
+                  alt={`${hero.firstName} ${hero.lastName}`}
                   className="w-full aspect-[3/4] object-cover object-top"
                   loading="eager"
                 />
               </div>
             </div>
 
-            {/* Decorative corner accents */}
             <div className="absolute -top-3 -left-3 w-8 h-8 border-t-2 border-l-2 border-purple-400/50 rounded-tl-xl" />
             <div className="absolute -top-3 -right-3 w-8 h-8 border-t-2 border-r-2 border-pink-400/50 rounded-tr-xl" />
             <div className="absolute -bottom-3 -left-3 w-8 h-8 border-b-2 border-l-2 border-pink-400/50 rounded-bl-xl" />
             <div className="absolute -bottom-3 -right-3 w-8 h-8 border-b-2 border-r-2 border-purple-400/50 rounded-br-xl" />
 
-            {/* Floating status badge */}
             <motion.div
               className="absolute -bottom-4 left-1/2 -translate-x-1/2 glass-panel px-5 py-2.5 rounded-2xl border border-white/10 shadow-xl flex items-center gap-2.5"
               animate={{ y: [0, -4, 0] }}
               transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
             >
               <span className="w-2.5 h-2.5 bg-emerald-400 rounded-full animate-pulse shadow-lg shadow-emerald-400/50" />
-              <span className="text-xs font-bold text-gray-300 tracking-wide">
-                Available for Work
+              <span className="text-xs font-bold text-gray-300 tracking-wide whitespace-nowrap">
+                {hero.statusText}
               </span>
             </motion.div>
           </div>

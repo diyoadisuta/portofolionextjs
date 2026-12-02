@@ -1,17 +1,14 @@
 'use client';
 
 import { motion, AnimatePresence } from 'framer-motion';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import Image from 'next/image';
+import { useCms } from './CmsProvider';
+import Pagination from './Pagination';
 
-// --- Supabase Storage Base URL ---
-const SUPABASE_BASE =
-  'https://mvkgunsgbdrejgsxniwm.supabase.co/storage/v1/object/public/PortoBucket/Portofolio';
+const ITEMS_PER_PAGE = 9;
 
-// --- Category definitions ---
-type Category = 'All' | 'Packaging' | 'Label & Etiket' | 'Marketing' | 'Branding';
-
-const CATEGORIES: { name: Category; icon: string; color: string }[] = [
+const BASE_CATEGORIES: { name: string; icon: string; color: string }[] = [
   { name: 'All', icon: '✦', color: 'from-purple-500 to-pink-500' },
   { name: 'Packaging', icon: '📦', color: 'from-blue-500 to-cyan-500' },
   { name: 'Label & Etiket', icon: '🏷️', color: 'from-amber-500 to-orange-500' },
@@ -19,57 +16,6 @@ const CATEGORIES: { name: Category; icon: string; color: string }[] = [
   { name: 'Branding', icon: '🎨', color: 'from-violet-500 to-purple-500' },
 ];
 
-// --- Gallery items data ---
-interface GalleryItem {
-  name: string;
-  filename: string;
-  category: Category;
-}
-
-const GALLERY_ITEMS: GalleryItem[] = [
-  // Packaging
-  { name: 'Box Parfum Ascentry', filename: 'Box Parfum Ascentry.webp', category: 'Packaging' },
-  { name: 'Box Rice J-Chicken', filename: 'Box Rice J-Chicken.webp', category: 'Packaging' },
-  { name: 'Dus Bebefinn Anchovy Chips', filename: 'Dus Bebefinn Anchovy Chips Original.webp', category: 'Packaging' },
-  { name: 'Dus Bodhi Tree Roll On', filename: 'Dus Bodhi Tree Roll On (Breath Easy).webp', category: 'Packaging' },
-  { name: 'Dus Display Hokiku Jelly Powder', filename: 'Dus Display Hokiku Jelly Powder.webp', category: 'Packaging' },
-  { name: 'Dus Kurma Sukari Al Qosim', filename: 'Dus Kurma Sukari Al Qosim 500gr.webp', category: 'Packaging' },
-  { name: 'Dus Maeverse Facial Wash', filename: 'Dus Maeverse Facial Wash.webp', category: 'Packaging' },
-  { name: 'Dus Makanan Trillium Ballroom', filename: 'Dus Makanan Trillium Ballroom (Kecil).webp', category: 'Packaging' },
-  { name: 'Dus Nasi Alizzah', filename: 'Dus Nasi Alizzah.webp', category: 'Packaging' },
-  { name: 'Dus Serum Vit C', filename: 'Dus Serum Vit C.webp', category: 'Packaging' },
-  { name: 'Dus Starinc Collastar Mixed Fruit', filename: 'Dus Starinc Collastar Mixed Fruit.webp', category: 'Packaging' },
-  { name: 'Dus TSSCO Coconut Creme', filename: 'Dus TSSCO 5 Varian (Coconut Creme).webp', category: 'Packaging' },
-
-  // Label & Etiket
-  { name: 'Etiket Angker Filter Black', filename: 'Etiket Angker Filter Black.webp', category: 'Label & Etiket' },
-  { name: 'Etiket Marbol Filter Black', filename: 'Etiket Marbol Filter Black (Gold).webp', category: 'Label & Etiket' },
-  { name: 'Etiket Rokok Aslah Hitam', filename: 'Etiket Rokok Aslah Hitam isi 20.webp', category: 'Label & Etiket' },
-  { name: 'Etiket Rokok Ballveer Black', filename: 'Etiket Rokok Ballveer Black Series.webp', category: 'Label & Etiket' },
-  { name: 'Etiket Rokok STU Metalize', filename: 'Etiket Rokok STU Metalize.webp', category: 'Label & Etiket' },
-  { name: 'Etiket Rokok San Marino', filename: 'Etiket Rokok San Marino.webp', category: 'Label & Etiket' },
-  { name: 'Etiket Rokok Smith Semangka', filename: 'Etiket Rokok Smith Semangka.webp', category: 'Label & Etiket' },
-  { name: 'Etiket Rokok ZA Bold', filename: 'Etiket Rokok ZA Bold (LEM).webp', category: 'Label & Etiket' },
-  { name: 'Label Manna Snack Tahu', filename: 'Label Manna Snack (Tahu).webp', category: 'Label & Etiket' },
-  { name: 'TWC Classic Salmon DNA Natural', filename: 'TWC CLASSIC SALMON DNA NATURAL.webp', category: 'Label & Etiket' },
-
-  // Marketing
-  { name: 'Flyer Trifold Moorlife', filename: 'Flyer Trifold Moorlife.webp', category: 'Marketing' },
-  { name: 'Flyer HarvestLink (Depan)', filename: 'FlyerHarvestLink_depan.webp', category: 'Marketing' },
-  { name: 'Flyer HarvestLink (Belakang)', filename: 'FlyerHarvestLink_Belakang.webp', category: 'Marketing' },
-  { name: 'Amplop Eid Mubarak Pegasus', filename: 'Amplop Eid Mubarak Pegasus.webp', category: 'Marketing' },
-
-  // Branding
-  { name: 'Amplop Klinik Utama Spektrum', filename: 'Amplop Klinik Utama Spektrum.webp', category: 'Branding' },
-  { name: 'Hang Tag 22018', filename: 'HANG TAG 22018.webp', category: 'Branding' },
-  { name: 'Map Rekam Medis', filename: 'Map Rekam Medis.webp', category: 'Branding' },
-];
-
-function getImageUrl(filename: string): string {
-  return `${SUPABASE_BASE}/${encodeURIComponent(filename)}`;
-}
-
-// --- Chevron icons for lightbox navigation ---
 function ChevronLeftIcon() {
   return (
     <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -87,36 +33,78 @@ function ChevronRightIcon() {
 }
 
 export default function DesignGallery() {
-  const [selectedCategory, setSelectedCategory] = useState<Category>('All');
+  const { content } = useCms();
+  const galleryItems = content.galleryItems;
+
+  const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [currentPage, setCurrentPage] = useState<number>(1);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [imageLoadStates, setImageLoadStates] = useState<Record<string, boolean>>({});
+  const sectionRef = useRef<HTMLElement | null>(null);
 
-  // Filtered items
-  const filteredItems =
-    selectedCategory === 'All'
-      ? GALLERY_ITEMS
-      : GALLERY_ITEMS.filter((item) => item.category === selectedCategory);
+  // Build categories dynamically in case CMS adds custom categories
+  const categories = useMemo(() => {
+    const known = new Set(BASE_CATEGORIES.map((c) => c.name));
+    const extras = Array.from(
+      new Set(galleryItems.map((i) => i.category).filter((c) => c && !known.has(c)))
+    ).map((name) => ({
+      name,
+      icon: '✨',
+      color: 'from-pink-500 to-rose-500',
+    }));
+    return [...BASE_CATEGORIES, ...extras];
+  }, [galleryItems]);
 
-  // Category counts
-  const getCategoryCount = (cat: Category) =>
-    cat === 'All' ? GALLERY_ITEMS.length : GALLERY_ITEMS.filter((i) => i.category === cat).length;
+  const filteredItems = useMemo(
+    () =>
+      selectedCategory === 'All'
+        ? galleryItems
+        : galleryItems.filter((item) => item.category === selectedCategory),
+    [galleryItems, selectedCategory]
+  );
 
-  // Image load handler
-  const handleImageLoad = useCallback((filename: string) => {
-    setImageLoadStates((prev) => ({ ...prev, [filename]: true }));
+  const totalPages = Math.max(1, Math.ceil(filteredItems.length / ITEMS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+
+  const paginatedItems = useMemo(() => {
+    const start = (safePage - 1) * ITEMS_PER_PAGE;
+    return filteredItems.slice(start, start + ITEMS_PER_PAGE);
+  }, [filteredItems, safePage]);
+
+  const handleCategoryChange = (cat: string) => {
+    setSelectedCategory(cat);
+    setCurrentPage(1);
+    setLightboxIndex(null);
+  };
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const getCategoryCount = (cat: string) =>
+    cat === 'All'
+      ? galleryItems.length
+      : galleryItems.filter((i) => i.category === cat).length;
+
+  const handleImageLoad = useCallback((id: string) => {
+    setImageLoadStates((prev) => ({ ...prev, [id]: true }));
   }, []);
 
-  // Lightbox navigation
-  const lightboxItem = lightboxIndex !== null ? filteredItems[lightboxIndex] : null;
+  // Lightbox operates over full filteredItems so Next/Prev seamlessly crosses page boundaries
+  const lightboxItem =
+    lightboxIndex !== null && filteredItems[lightboxIndex]
+      ? filteredItems[lightboxIndex]
+      : null;
 
   const goNext = useCallback(() => {
-    if (lightboxIndex !== null) {
+    if (lightboxIndex !== null && filteredItems.length > 0) {
       setLightboxIndex((prev) => (prev !== null ? (prev + 1) % filteredItems.length : 0));
     }
   }, [lightboxIndex, filteredItems.length]);
 
   const goPrev = useCallback(() => {
-    if (lightboxIndex !== null) {
+    if (lightboxIndex !== null && filteredItems.length > 0) {
       setLightboxIndex((prev) =>
         prev !== null ? (prev - 1 + filteredItems.length) % filteredItems.length : 0
       );
@@ -125,7 +113,6 @@ export default function DesignGallery() {
 
   const closeLightbox = useCallback(() => setLightboxIndex(null), []);
 
-  // Keyboard navigation for lightbox
   useEffect(() => {
     if (lightboxIndex === null) return;
 
@@ -139,7 +126,6 @@ export default function DesignGallery() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [lightboxIndex, closeLightbox, goNext, goPrev]);
 
-  // Lock body scroll when lightbox is open
   useEffect(() => {
     if (lightboxIndex !== null) {
       document.body.style.overflow = 'hidden';
@@ -153,6 +139,7 @@ export default function DesignGallery() {
 
   return (
     <section
+      ref={sectionRef}
       id="gallery"
       className="py-32 md:py-40 px-6 lg:px-8 bg-slate-950/60 relative overflow-hidden scroll-mt-32"
     >
@@ -193,13 +180,13 @@ export default function DesignGallery() {
           viewport={{ once: true }}
           className="flex flex-wrap justify-center gap-3 md:gap-4 mb-16"
         >
-          {CATEGORIES.map((cat) => {
+          {categories.map((cat) => {
             const isActive = selectedCategory === cat.name;
             const count = getCategoryCount(cat.name);
             return (
               <motion.button
                 key={cat.name}
-                onClick={() => setSelectedCategory(cat.name)}
+                onClick={() => handleCategoryChange(cat.name)}
                 className={`px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-300 border flex items-center gap-2 ${
                   isActive
                     ? `bg-gradient-to-r ${cat.color} text-white border-transparent shadow-lg shadow-purple-500/20`
@@ -222,80 +209,76 @@ export default function DesignGallery() {
           })}
         </motion.div>
 
-        {/* Gallery Grid */}
+        {/* Gallery Grid (Paginated 9/page) */}
         <motion.div className="gallery-grid" layout>
           <AnimatePresence mode="popLayout">
-            {filteredItems.map((item, index) => (
-              <motion.div
-                key={item.filename}
-                layout
-                initial={{ opacity: 0, y: 30, scale: 0.95 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                transition={{ duration: 0.4, delay: index * 0.03 }}
-                className="gallery-item group cursor-pointer relative rounded-2xl overflow-hidden border border-white/5 hover:border-purple-500/40 transition-all duration-500 shadow-xl"
-                onClick={() => setLightboxIndex(index)}
-              >
-                {/* Skeleton loader */}
-                {!imageLoadStates[item.filename] && (
-                  <div className="absolute inset-0 bg-slate-800 animate-pulse z-10 rounded-2xl" />
-                )}
+            {paginatedItems.map((item, pageIdx) => {
+              const globalIndex = (safePage - 1) * ITEMS_PER_PAGE + pageIdx;
+              return (
+                <motion.div
+                  key={item.id}
+                  layout
+                  initial={{ opacity: 0, y: 24, scale: 0.95 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.92 }}
+                  transition={{ duration: 0.35, delay: pageIdx * 0.03 }}
+                  className="gallery-item group cursor-pointer relative rounded-2xl overflow-hidden border border-white/5 hover:border-purple-500/40 transition-all duration-500 shadow-xl"
+                  onClick={() => setLightboxIndex(globalIndex)}
+                >
+                  {!imageLoadStates[item.id] && (
+                    <div className="absolute inset-0 bg-slate-800 animate-pulse z-10 rounded-2xl" />
+                  )}
 
-                {/* Image */}
-                <div className="relative w-full aspect-[4/3] overflow-hidden bg-slate-900">
-                  <Image
-                    src={getImageUrl(item.filename)}
-                    alt={item.name}
-                    fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    className={`object-cover transition-all duration-700 group-hover:scale-110 ${
-                      imageLoadStates[item.filename] ? 'opacity-100' : 'opacity-0'
-                    }`}
-                    loading="lazy"
-                    onLoad={() => handleImageLoad(item.filename)}
-                  />
-                </div>
-
-                {/* Hover overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 flex flex-col justify-end p-5">
-                  <div className="transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
-                    <span className="inline-block px-2.5 py-1 bg-purple-500/20 border border-purple-500/30 text-purple-300 text-[10px] font-bold uppercase tracking-widest rounded-lg mb-2">
-                      {item.category}
-                    </span>
-                    <h3 className="text-white font-bold text-base leading-tight">
-                      {item.name}
-                    </h3>
+                  <div className="relative w-full aspect-[4/3] overflow-hidden bg-slate-900">
+                    <Image
+                      src={item.image_url}
+                      alt={item.name}
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      className={`object-cover transition-all duration-700 group-hover:scale-110 ${
+                        imageLoadStates[item.id] ? 'opacity-100' : 'opacity-0'
+                      }`}
+                      loading="lazy"
+                      onLoad={() => handleImageLoad(item.id)}
+                    />
                   </div>
 
-                  {/* Zoom icon */}
-                  <div className="absolute top-4 right-4 w-10 h-10 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-all duration-300 transform scale-75 group-hover:scale-100">
-                    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <circle cx="11" cy="11" r="8" />
-                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                      <line x1="11" y1="8" x2="11" y2="14" />
-                      <line x1="8" y1="11" x2="14" y2="11" />
-                    </svg>
-                  </div>
-                </div>
+                  {/* Hover overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 flex flex-col justify-end p-5">
+                    <div className="transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+                      <span className="inline-block px-2.5 py-1 bg-purple-500/20 border border-purple-500/30 text-purple-300 text-[10px] font-bold uppercase tracking-widest rounded-lg mb-2">
+                        {item.category}
+                      </span>
+                      <h3 className="text-white font-bold text-base leading-tight">
+                        {item.name}
+                      </h3>
+                    </div>
 
-                {/* Gradient top border accent on hover */}
-                <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-purple-500 to-pink-500 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-              </motion.div>
-            ))}
+                    <div className="absolute top-4 right-4 w-10 h-10 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-all duration-300 transform scale-75 group-hover:scale-100">
+                      <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <circle cx="11" cy="11" r="8" />
+                        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                        <line x1="11" y1="8" x2="11" y2="14" />
+                        <line x1="8" y1="11" x2="14" y2="11" />
+                      </svg>
+                    </div>
+                  </div>
+
+                  <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-purple-500 to-pink-500 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                </motion.div>
+              );
+            })}
           </AnimatePresence>
         </motion.div>
 
-        {/* Items count badge */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          className="text-center mt-12"
-        >
-          <span className="text-xs text-slate-500 font-semibold tracking-wider uppercase">
-            Showing {filteredItems.length} of {GALLERY_ITEMS.length} design works
-          </span>
-        </motion.div>
+        {/* Pagination */}
+        <Pagination
+          currentPage={safePage}
+          totalItems={filteredItems.length}
+          itemsPerPage={ITEMS_PER_PAGE}
+          onPageChange={handlePageChange}
+          itemLabel="design works"
+        />
       </div>
 
       {/* ===== Lightbox Modal ===== */}
@@ -308,7 +291,6 @@ export default function DesignGallery() {
             exit={{ opacity: 0 }}
             onClick={closeLightbox}
           >
-            {/* Close button */}
             <button
               onClick={closeLightbox}
               className="absolute top-6 right-6 w-11 h-11 rounded-full bg-slate-800/80 hover:bg-slate-700 text-white flex items-center justify-center border border-white/10 transition-colors z-50 focus:outline-none"
@@ -320,7 +302,6 @@ export default function DesignGallery() {
               </svg>
             </button>
 
-            {/* Navigation: Previous */}
             <motion.button
               className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-slate-800/60 hover:bg-slate-700/80 text-white flex items-center justify-center border border-white/10 transition-all z-50 focus:outline-none"
               onClick={(e) => {
@@ -334,7 +315,6 @@ export default function DesignGallery() {
               <ChevronLeftIcon />
             </motion.button>
 
-            {/* Navigation: Next */}
             <motion.button
               className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-slate-800/60 hover:bg-slate-700/80 text-white flex items-center justify-center border border-white/10 transition-all z-50 focus:outline-none"
               onClick={(e) => {
@@ -348,7 +328,6 @@ export default function DesignGallery() {
               <ChevronRightIcon />
             </motion.button>
 
-            {/* Image content */}
             <motion.div
               className="relative max-w-5xl w-full mx-4 md:mx-8"
               initial={{ scale: 0.92, y: 20 }}
@@ -357,11 +336,10 @@ export default function DesignGallery() {
               transition={{ type: 'spring', stiffness: 300, damping: 25 }}
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Image container */}
               <div className="relative w-full rounded-2xl overflow-hidden border border-white/10 shadow-2xl bg-slate-900">
                 <div className="relative w-full" style={{ paddingBottom: '66.67%' }}>
                   <Image
-                    src={getImageUrl(lightboxItem.filename)}
+                    src={lightboxItem.image_url}
                     alt={lightboxItem.name}
                     fill
                     sizes="(max-width: 1024px) 95vw, 80vw"
@@ -371,7 +349,6 @@ export default function DesignGallery() {
                 </div>
               </div>
 
-              {/* Image info bar */}
               <motion.div
                 className="mt-4 flex items-center justify-between"
                 initial={{ opacity: 0, y: 10 }}

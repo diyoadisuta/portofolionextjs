@@ -1,5 +1,6 @@
 'use client';
 
+import { CmsProvider } from '@/components/CmsProvider';
 import Navigation from '@/components/Navigation';
 import Hero from '@/components/Hero';
 import About from '@/components/About';
@@ -11,15 +12,17 @@ import Footer from '@/components/Footer';
 
 export default function Home() {
   return (
-    <main className="w-full overflow-x-hidden">
-      <Navigation />
-      <Hero />
-      <About />
-      <Portfolio />
-      <DesignGallery />
-      <Services />
-      <Contact />
-      <Footer />
-    </main>
+    <CmsProvider>
+      <main className="w-full overflow-x-hidden">
+        <Navigation />
+        <Hero />
+        <About />
+        <Portfolio />
+        <DesignGallery />
+        <Services />
+        <Contact />
+        <Footer />
+      </main>
+    </CmsProvider>
   );
 }

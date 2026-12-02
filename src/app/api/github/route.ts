@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-export const revalidate = 3600; // Cache for 1 hour
+export const dynamic = 'force-dynamic';
 
 const GITHUB_USERNAME = 'diyoadisuta';
 
@@ -43,8 +43,15 @@ export interface TransformedRepo {
   size: number;
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
+    const { searchParams } = new URL(request.url);
+    const usernameParam = searchParams.get('username')?.trim();
+    const username =
+      usernameParam && /^[a-zA-Z0-9-]+$/.test(usernameParam)
+        ? usernameParam
+        : GITHUB_USERNAME;
+
     const headers: HeadersInit = {
       Accept: 'application/vnd.github.v3+json',
       'User-Agent': 'portfolio-app',
@@ -56,7 +63,7 @@ export async function GET() {
     }
 
     const response = await fetch(
-      `https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=pushed&per_page=30&type=owner`,
+      `https://api.github.com/users/${username}/repos?sort=pushed&per_page=100&type=owner`,
       { headers, next: { revalidate: 3600 } }
     );
 
