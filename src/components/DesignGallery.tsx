@@ -8,17 +8,11 @@ import Pagination from './Pagination';
 
 const ITEMS_PER_PAGE = 9;
 
-const BASE_CATEGORIES: { name: string; icon: string; color: string }[] = [
-  { name: 'All', icon: '✦', color: 'from-purple-500 to-pink-500' },
-  { name: 'Packaging', icon: '📦', color: 'from-blue-500 to-cyan-500' },
-  { name: 'Label & Etiket', icon: '🏷️', color: 'from-amber-500 to-orange-500' },
-  { name: 'Marketing', icon: '📄', color: 'from-emerald-500 to-teal-500' },
-  { name: 'Branding', icon: '🎨', color: 'from-violet-500 to-purple-500' },
-];
+const BASE_CATEGORIES = ['All', 'Packaging', 'Label & Etiket', 'Marketing', 'Branding'];
 
 function ChevronLeftIcon() {
   return (
-    <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <polyline points="15 18 9 12 15 6" />
     </svg>
   );
@@ -26,7 +20,7 @@ function ChevronLeftIcon() {
 
 function ChevronRightIcon() {
   return (
-    <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <polyline points="9 6 15 12 9 18" />
     </svg>
   );
@@ -42,16 +36,11 @@ export default function DesignGallery() {
   const [imageLoadStates, setImageLoadStates] = useState<Record<string, boolean>>({});
   const sectionRef = useRef<HTMLElement | null>(null);
 
-  // Build categories dynamically in case CMS adds custom categories
   const categories = useMemo(() => {
-    const known = new Set(BASE_CATEGORIES.map((c) => c.name));
+    const known = new Set(BASE_CATEGORIES);
     const extras = Array.from(
       new Set(galleryItems.map((i) => i.category).filter((c) => c && !known.has(c)))
-    ).map((name) => ({
-      name,
-      icon: '✨',
-      color: 'from-pink-500 to-rose-500',
-    }));
+    );
     return [...BASE_CATEGORIES, ...extras];
   }, [galleryItems]);
 
@@ -91,7 +80,6 @@ export default function DesignGallery() {
     setImageLoadStates((prev) => ({ ...prev, [id]: true }));
   }, []);
 
-  // Lightbox operates over full filteredItems so Next/Prev seamlessly crosses page boundaries
   const lightboxItem =
     lightboxIndex !== null && filteredItems[lightboxIndex]
       ? filteredItems[lightboxIndex]
@@ -141,137 +129,130 @@ export default function DesignGallery() {
     <section
       ref={sectionRef}
       id="gallery"
-      className="py-32 md:py-40 px-6 lg:px-8 bg-slate-950/60 relative overflow-hidden scroll-mt-32"
+      className="py-24 md:py-32 px-6 lg:px-8 bg-[#05060A] relative border-b border-[#D8E1EE]/[0.08] scroll-mt-20"
     >
-      {/* Background ambient glows */}
-      <div className="absolute top-0 left-1/4 w-[600px] h-[600px] bg-purple-600/6 rounded-full blur-[150px] pointer-events-none" />
-      <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-pink-600/6 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute top-1/2 right-0 w-[300px] h-[300px] bg-blue-600/4 rounded-full blur-[100px] pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto relative z-10">
-        {/* Section Header */}
+      <div className="max-w-7xl mx-auto">
+        {/* Editorial Section Header */}
         <motion.div
-          initial={{ opacity: 0, y: -20 }}
+          initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          viewport={{ once: true }}
-          className="text-center mb-20"
+          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+          viewport={{ once: true, amount: 0.2 }}
+          className="relative grid grid-cols-1 lg:grid-cols-12 gap-6 items-end pb-12 mb-12"
         >
-          <div className="inline-flex items-center gap-2.5 px-4 py-1.5 bg-pink-500/10 border border-pink-500/20 rounded-full mb-6">
-            <span className="text-sm">🖨️</span>
-            <span className="text-xs font-bold tracking-wider uppercase text-pink-300">
-              Prepress & Design Works
-            </span>
+          <div className="lg:col-span-7">
+            <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#D4FF00] mb-3 flex items-center gap-2">
+              <span>✦</span>
+              <span>03 // Selected Print &amp; Packaging Archive</span>
+            </div>
+            <h2 className="text-4xl md:text-5xl font-semibold tracking-[-0.03em] text-chrome">
+              Design Gallery
+            </h2>
           </div>
-          <h2 className="text-5xl md:text-6xl font-bold mb-4 bg-clip-text text-transparent bg-gradient-to-r from-purple-400 via-pink-400 to-rose-400">
-            Design Gallery
-          </h2>
-          <div className="w-24 h-1 bg-gradient-to-r from-purple-500 to-pink-500 mx-auto mb-6 rounded-full" />
-          <p className="text-xl text-gray-400 max-w-2xl mx-auto">
-            A curated collection of packaging designs, label creations, and branding projects crafted during my prepress career.
-          </p>
+          <div className="lg:col-span-5">
+            <p className="text-sm md:text-base text-[#8D96A8] leading-relaxed lg:text-right">
+              A curated archive of packaging designs, commercial labels, and brand collateral prepared for press production.
+            </p>
+          </div>
+          <motion.div
+            initial={{ scaleX: 0 }}
+            whileInView={{ scaleX: 1 }}
+            transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+            viewport={{ once: true }}
+            className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-[#D4FF00]/40 via-[#D8E1EE]/15 to-transparent origin-left"
+          />
         </motion.div>
 
-        {/* Category Filter Tabs */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          viewport={{ once: true }}
-          className="flex flex-wrap justify-center gap-3 md:gap-4 mb-16"
-        >
+        {/* Clean Category Filter Pills */}
+        <div className="flex flex-wrap items-center gap-2 mb-10">
           {categories.map((cat) => {
-            const isActive = selectedCategory === cat.name;
-            const count = getCategoryCount(cat.name);
+            const isActive = selectedCategory === cat;
+            const count = getCategoryCount(cat);
             return (
-              <motion.button
-                key={cat.name}
-                onClick={() => handleCategoryChange(cat.name)}
-                className={`px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-300 border flex items-center gap-2 ${
+              <button
+                key={cat}
+                type="button"
+                onClick={() => handleCategoryChange(cat)}
+                className={`px-4 py-1.5 rounded-full text-xs font-medium transition-all duration-200 border flex items-center gap-2 ${
                   isActive
-                    ? `bg-gradient-to-r ${cat.color} text-white border-transparent shadow-lg shadow-purple-500/20`
-                    : 'bg-slate-800/40 text-gray-400 border-slate-700 hover:text-white hover:border-slate-500'
+                    ? 'bg-[#D4FF00] text-[#05060A] border-[#D4FF00] font-semibold shadow-[0_0_16px_rgba(212,255,0,0.28)]'
+                    : 'bg-[#0B0D14] text-[#8D96A8] border-[#D8E1EE]/[0.12] hover:text-[#F4F6FA] hover:border-[#38F2FF]/50'
                 }`}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
               >
-                <span className="text-sm">{cat.icon}</span>
-                {cat.name}
+                <span>{cat}</span>
                 <span
-                  className={`text-[10px] px-1.5 py-0.5 rounded-md font-extrabold ${
-                    isActive ? 'bg-white/20 text-white' : 'bg-slate-700/60 text-slate-400'
+                  className={`font-mono text-[10px] ${
+                    isActive ? 'text-[#05060A]/65' : 'text-[#8D96A8]/65'
                   }`}
                 >
                   {count}
                 </span>
-              </motion.button>
+              </button>
             );
           })}
-        </motion.div>
+        </div>
 
-        {/* Gallery Grid (Paginated 9/page) */}
+        {/* Gallery Grid */}
         <motion.div className="gallery-grid" layout>
           <AnimatePresence mode="popLayout">
             {paginatedItems.map((item, pageIdx) => {
               const globalIndex = (safePage - 1) * ITEMS_PER_PAGE + pageIdx;
               return (
-                <motion.div
+                <motion.article
                   key={item.id}
                   layout
-                  initial={{ opacity: 0, y: 24, scale: 0.95 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.92 }}
-                  transition={{ duration: 0.35, delay: pageIdx * 0.03 }}
-                  className="gallery-item group cursor-pointer relative rounded-2xl overflow-hidden border border-white/5 hover:border-purple-500/40 transition-all duration-500 shadow-xl"
+                  initial={{ opacity: 0, y: 18 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.96 }}
+                  transition={{ duration: 0.3, delay: pageIdx * 0.025 }}
+                  className="gallery-item group cursor-pointer rounded-2xl chrome-card chrome-card-hover overflow-hidden flex flex-col"
                   onClick={() => setLightboxIndex(globalIndex)}
                 >
-                  {!imageLoadStates[item.id] && (
-                    <div className="absolute inset-0 bg-slate-800 animate-pulse z-10 rounded-2xl" />
-                  )}
-
-                  <div className="relative w-full aspect-[4/3] overflow-hidden bg-slate-900">
+                  {/* Image Container */}
+                  <div className="relative w-full aspect-[4/3] overflow-hidden bg-[#111522]">
+                    {!imageLoadStates[item.id] && (
+                      <div className="absolute inset-0 bg-[#111522] animate-pulse z-10" />
+                    )}
                     <Image
                       src={item.image_url}
                       alt={item.name}
                       fill
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      className={`object-cover transition-all duration-700 group-hover:scale-110 ${
+                      className={`object-cover transition-transform duration-700 ease-out group-hover:scale-105 ${
                         imageLoadStates[item.id] ? 'opacity-100' : 'opacity-0'
                       }`}
                       loading="lazy"
                       onLoad={() => handleImageLoad(item.id)}
                     />
-                  </div>
 
-                  {/* Hover overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 flex flex-col justify-end p-5">
-                    <div className="transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
-                      <span className="inline-block px-2.5 py-1 bg-purple-500/20 border border-purple-500/30 text-purple-300 text-[10px] font-bold uppercase tracking-widest rounded-lg mb-2">
-                        {item.category}
-                      </span>
-                      <h3 className="text-white font-bold text-base leading-tight">
-                        {item.name}
-                      </h3>
-                    </div>
-
-                    <div className="absolute top-4 right-4 w-10 h-10 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-all duration-300 transform scale-75 group-hover:scale-100">
-                      <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <circle cx="11" cy="11" r="8" />
-                        <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                        <line x1="11" y1="8" x2="11" y2="14" />
-                        <line x1="8" y1="11" x2="14" y2="11" />
+                    {/* Corner Expand Indicator on Hover */}
+                    <div className="absolute top-3 right-3 w-8 h-8 rounded-full bg-[#05060A]/80 backdrop-blur-sm border border-[#38F2FF]/40 flex items-center justify-center text-[#38F2FF] opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
                     </div>
                   </div>
 
-                  <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-purple-500 to-pink-500 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                </motion.div>
+                  {/* Persistent Editorial Caption Footer */}
+                  <div className="px-4 py-3.5 flex items-center justify-between gap-3 border-t border-[#D8E1EE]/[0.08]">
+                    <div className="min-w-0">
+                      <h3 className="text-sm font-medium text-[#F4F6FA] truncate">
+                        {item.name}
+                      </h3>
+                      <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8D96A8]">
+                        {item.category}
+                      </span>
+                    </div>
+                    <span className="font-mono text-[11px] text-[#8D96A8]/65 group-hover:text-[#D4FF00] transition-colors flex-shrink-0">
+                      {String(globalIndex + 1).padStart(2, '0')}
+                    </span>
+                  </div>
+                </motion.article>
               );
             })}
           </AnimatePresence>
         </motion.div>
 
-        {/* Pagination */}
         <Pagination
           currentPage={safePage}
           totalItems={filteredItems.length}
@@ -281,62 +262,61 @@ export default function DesignGallery() {
         />
       </div>
 
-      {/* ===== Lightbox Modal ===== */}
+      {/* Darkroom Lightbox Modal */}
       <AnimatePresence>
         {lightboxItem && lightboxIndex !== null && (
           <motion.div
-            className="fixed inset-0 bg-slate-950/92 backdrop-blur-xl z-50 flex items-center justify-center"
+            className="fixed inset-0 bg-[#040508]/95 backdrop-blur-md z-50 flex items-center justify-center p-4"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={closeLightbox}
           >
             <button
+              type="button"
               onClick={closeLightbox}
-              className="absolute top-6 right-6 w-11 h-11 rounded-full bg-slate-800/80 hover:bg-slate-700 text-white flex items-center justify-center border border-white/10 transition-colors z-50 focus:outline-none"
+              className="absolute top-6 right-6 w-10 h-10 rounded-full bg-[#0B0D14] hover:bg-[#D4FF00] hover:text-[#05060A] text-[#F4F6FA] flex items-center justify-center border border-[#D8E1EE]/[0.16] transition-colors z-50"
               aria-label="Close Lightbox"
             >
-              <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <line x1="18" y1="6" x2="6" y2="18" />
                 <line x1="6" y1="6" x2="18" y2="18" />
               </svg>
             </button>
 
-            <motion.button
-              className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-slate-800/60 hover:bg-slate-700/80 text-white flex items-center justify-center border border-white/10 transition-all z-50 focus:outline-none"
+            <button
+              type="button"
+              className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-[#0B0D14] hover:border-[#38F2FF] hover:text-[#38F2FF] text-[#F4F6FA] flex items-center justify-center border border-[#D8E1EE]/[0.16] transition-colors z-50"
               onClick={(e) => {
                 e.stopPropagation();
                 goPrev();
               }}
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
               aria-label="Previous Image"
             >
               <ChevronLeftIcon />
-            </motion.button>
+            </button>
 
-            <motion.button
-              className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-slate-800/60 hover:bg-slate-700/80 text-white flex items-center justify-center border border-white/10 transition-all z-50 focus:outline-none"
+            <button
+              type="button"
+              className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-[#0B0D14] hover:border-[#38F2FF] hover:text-[#38F2FF] text-[#F4F6FA] flex items-center justify-center border border-[#D8E1EE]/[0.16] transition-colors z-50"
               onClick={(e) => {
                 e.stopPropagation();
                 goNext();
               }}
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
               aria-label="Next Image"
             >
               <ChevronRightIcon />
-            </motion.button>
+            </button>
 
             <motion.div
-              className="relative max-w-5xl w-full mx-4 md:mx-8"
-              initial={{ scale: 0.92, y: 20 }}
+              className="relative max-w-5xl w-full mx-4 md:mx-12"
+              initial={{ scale: 0.96, y: 12 }}
               animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.92, y: 20 }}
-              transition={{ type: 'spring', stiffness: 300, damping: 25 }}
+              exit={{ scale: 0.96, y: 12 }}
+              transition={{ duration: 0.2 }}
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="relative w-full rounded-2xl overflow-hidden border border-white/10 shadow-2xl bg-slate-900">
+              <div className="relative w-full rounded-2xl overflow-hidden border border-[#D8E1EE]/[0.14] bg-[#0B0D14]">
                 <div className="relative w-full" style={{ paddingBottom: '66.67%' }}>
                   <Image
                     src={lightboxItem.image_url}
@@ -349,24 +329,20 @@ export default function DesignGallery() {
                 </div>
               </div>
 
-              <motion.div
-                className="mt-4 flex items-center justify-between"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.15 }}
-              >
+              <div className="mt-4 flex items-center justify-between gap-4 px-1">
                 <div>
-                  <h3 className="text-white font-bold text-lg md:text-xl">
+                  <h3 className="text-[#F4F6FA] font-semibold text-base md:text-lg">
                     {lightboxItem.name}
                   </h3>
-                  <span className="inline-block mt-1 px-3 py-1 bg-purple-500/15 border border-purple-500/25 text-purple-300 text-[11px] font-bold uppercase tracking-widest rounded-lg">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#D4FF00]">
                     {lightboxItem.category}
                   </span>
                 </div>
-                <span className="text-sm text-slate-500 font-mono">
-                  {lightboxIndex + 1} / {filteredItems.length}
+                <span className="font-mono text-xs text-[#8D96A8]">
+                  {String(lightboxIndex + 1).padStart(2, '0')} /{' '}
+                  {String(filteredItems.length).padStart(2, '0')}
                 </span>
-              </motion.div>
+              </div>
             </motion.div>
           </motion.div>
         )}

@@ -1,7 +1,5 @@
 'use client';
 
-import { motion } from 'framer-motion';
-
 interface PaginationProps {
   currentPage: number;
   totalItems: number;
@@ -21,7 +19,6 @@ export default function Pagination({
   const startItem = totalItems === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1;
   const endItem = Math.min(currentPage * itemsPerPage, totalItems);
 
-  // Build compact page number list with ellipsis
   const getPageNumbers = (): (number | 'ellipsis')[] => {
     if (totalPages <= 7) {
       return Array.from({ length: totalPages }, (_, i) => i + 1);
@@ -50,103 +47,75 @@ export default function Pagination({
   if (totalItems === 0) return null;
 
   return (
-    <div className="mt-14 flex flex-col items-center gap-4">
+    <div className="mt-12 flex flex-col items-center gap-4">
       {totalPages > 1 && (
         <nav
           aria-label="Pagination"
-          className="inline-flex items-center gap-1.5 sm:gap-2 p-2 rounded-2xl glass-panel border border-white/10 shadow-xl"
+          className="inline-flex items-center gap-1 p-1.5 rounded-full bg-[#0B0D14] border border-[#D8E1EE]/[0.12] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
         >
-          {/* Previous Button */}
-          <motion.button
+          <button
             type="button"
             onClick={() => onPageChange(currentPage - 1)}
             disabled={currentPage === 1}
-            whileHover={currentPage === 1 ? undefined : { scale: 1.05 }}
-            whileTap={currentPage === 1 ? undefined : { scale: 0.95 }}
-            className={`px-3 sm:px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all ${
+            className={`px-3.5 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-colors ${
               currentPage === 1
-                ? 'text-slate-600 cursor-not-allowed'
-                : 'text-gray-300 hover:text-white hover:bg-slate-800/80 border border-transparent hover:border-purple-500/30'
+                ? 'text-[#8D96A8]/35 cursor-not-allowed'
+                : 'text-[#D8E1EE] hover:text-[#38F2FF] hover:bg-[#D8E1EE]/[0.06]'
             }`}
             aria-label="Previous page"
           >
-            <svg
-              className="w-4 h-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
+            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <polyline points="15 18 9 12 15 6" />
             </svg>
             <span className="hidden sm:inline">Prev</span>
-          </motion.button>
+          </button>
 
-          {/* Page Numbers */}
-          <div className="flex items-center gap-1 sm:gap-1.5">
+          <div className="flex items-center gap-1">
             {getPageNumbers().map((page, idx) =>
               page === 'ellipsis' ? (
-                <span
-                  key={`ellipsis-${idx}`}
-                  className="px-2 py-2 text-xs text-slate-500 select-none"
-                >
-                  ...
+                <span key={`ellipsis-${idx}`} className="px-2 text-xs text-[#8D96A8]/50 select-none">
+                  &hellip;
                 </span>
               ) : (
-                <motion.button
+                <button
                   key={page}
                   type="button"
                   onClick={() => onPageChange(page)}
-                  whileHover={{ scale: 1.08 }}
-                  whileTap={{ scale: 0.94 }}
                   aria-current={currentPage === page ? 'page' : undefined}
-                  className={`min-w-[36px] h-9 px-2.5 rounded-xl text-xs font-bold transition-all ${
+                  className={`min-w-[32px] h-8 px-2 rounded-full font-mono text-xs transition-all ${
                     currentPage === page
-                      ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white shadow-lg shadow-purple-500/25'
-                      : 'text-gray-400 hover:text-white hover:bg-slate-800/80 border border-transparent hover:border-slate-700'
+                      ? 'bg-[#D4FF00] text-[#05060A] font-semibold shadow-[0_0_14px_rgba(212,255,0,0.3)]'
+                      : 'text-[#8D96A8] hover:text-[#F4F6FA] hover:bg-[#D8E1EE]/[0.06]'
                   }`}
                 >
                   {page}
-                </motion.button>
+                </button>
               )
             )}
           </div>
 
-          {/* Next Button */}
-          <motion.button
+          <button
             type="button"
             onClick={() => onPageChange(currentPage + 1)}
             disabled={currentPage === totalPages}
-            whileHover={currentPage === totalPages ? undefined : { scale: 1.05 }}
-            whileTap={currentPage === totalPages ? undefined : { scale: 0.95 }}
-            className={`px-3 sm:px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all ${
+            className={`px-3.5 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-colors ${
               currentPage === totalPages
-                ? 'text-slate-600 cursor-not-allowed'
-                : 'text-gray-300 hover:text-white hover:bg-slate-800/80 border border-transparent hover:border-purple-500/30'
+                ? 'text-[#8D96A8]/35 cursor-not-allowed'
+                : 'text-[#D8E1EE] hover:text-[#38F2FF] hover:bg-[#D8E1EE]/[0.06]'
             }`}
             aria-label="Next page"
           >
             <span className="hidden sm:inline">Next</span>
-            <svg
-              className="w-4 h-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
+            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <polyline points="9 18 15 12 9 6" />
             </svg>
-          </motion.button>
+          </button>
         </nav>
       )}
 
-      <span className="text-xs text-slate-500 font-semibold tracking-wider uppercase">
-        Showing {startItem}–{endItem} of {totalItems} {itemLabel}
-        {totalPages > 1 ? ` · Page ${currentPage} of ${totalPages}` : ''}
+      <span className="font-mono text-[11px] text-[#8D96A8]/75 uppercase tracking-[0.12em]">
+        Showing {startItem}&ndash;{endItem} of {totalItems} {itemLabel}
+        {totalPages > 1 ? ` · Page ${currentPage}/${totalPages}` : ''}
       </span>
     </div>
   );

@@ -8,71 +8,92 @@ export default function About() {
   const { about } = content;
 
   return (
-    <section id="about" className="py-32 md:py-40 px-6 lg:px-8 bg-slate-950 relative overflow-hidden scroll-mt-32">
-      {/* Ambient background glows */}
-      <div className="absolute top-1/4 left-0 w-[450px] h-[450px] bg-purple-600/5 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-1/4 right-0 w-[450px] h-[450px] bg-pink-600/5 rounded-full blur-[120px] pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto relative z-10">
+    <section
+      id="about"
+      className="py-24 md:py-32 px-6 lg:px-8 bg-[#05060A] relative border-b border-[#D8E1EE]/[0.08] scroll-mt-20"
+    >
+      <div className="max-w-7xl mx-auto">
+        {/* Editorial Section Header */}
         <motion.div
-          initial={{ opacity: 0, y: -20 }}
+          initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          viewport={{ once: true }}
-          className="text-center mb-28"
+          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+          viewport={{ once: true, amount: 0.2 }}
+          className="relative grid grid-cols-1 lg:grid-cols-12 gap-6 items-end pb-12 mb-16"
         >
-          <h2 className="text-5xl md:text-6xl font-bold mb-4 bg-clip-text text-transparent bg-gradient-to-r from-purple-400 via-pink-400 to-rose-400">
-            {about.heading}
-          </h2>
-          <div className="w-24 h-1 bg-gradient-to-r from-purple-500 to-pink-500 mx-auto mb-6 rounded-full" />
-          <p className="text-xl text-gray-400 max-w-2xl mx-auto">
-            {about.subtitle}
-          </p>
+          <div className="lg:col-span-7">
+            <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#D4FF00] mb-3 flex items-center gap-2">
+              <span>✦</span>
+              <span>01 // Profile</span>
+            </div>
+            <h2 className="text-4xl md:text-5xl font-semibold tracking-[-0.03em] text-chrome">
+              {about.heading}
+            </h2>
+          </div>
+          <div className="lg:col-span-5">
+            <p className="text-sm md:text-base text-[#8D96A8] leading-relaxed">
+              {about.subtitle}
+            </p>
+          </div>
+          <motion.div
+            initial={{ scaleX: 0 }}
+            whileInView={{ scaleX: 1 }}
+            transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+            viewport={{ once: true }}
+            className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-[#D4FF00]/40 via-[#D8E1EE]/15 to-transparent origin-left"
+          />
         </motion.div>
 
-        {/* Bio Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-start mb-32">
+        {/* Bio + Precision Chrome Skill Cards */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start mb-24">
           <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
             viewport={{ once: true }}
-            className="space-y-8 text-gray-300 text-lg leading-relaxed"
+            className="lg:col-span-6 space-y-6"
           >
-            <h3 className="text-3xl font-bold text-white mb-4">
+            <h3 className="text-2xl md:text-3xl font-editorial italic font-normal text-[#F4F6FA] tracking-normal">
               {about.bioTitle}
             </h3>
-            {about.bioParagraphs.map((paragraph, idx) => (
-              <p key={idx}>{paragraph}</p>
-            ))}
+            <div className="space-y-5 text-[#8D96A8] text-sm md:text-base leading-relaxed">
+              {about.bioParagraphs.map((paragraph, idx) => (
+                <p key={idx} className={idx === 0 ? 'text-[#D8E1EE] text-base md:text-lg' : ''}>
+                  {paragraph}
+                </p>
+              ))}
+            </div>
           </motion.div>
 
-          {/* Skills Categorization */}
-          <div className="grid grid-cols-1 gap-14">
-            {/* Creative Skills Card */}
+          {/* Skills Spec Cards */}
+          <div className="lg:col-span-6 grid grid-cols-1 gap-6">
+            {/* Creative Skills */}
             <motion.div
-              className="glass-panel rounded-2xl p-6 border border-white/5 shadow-xl"
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8 }}
+              className="rounded-2xl chrome-card p-6 md:p-7"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
               viewport={{ once: true }}
             >
-              <h4 className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400 mb-6 flex items-center gap-2">
-                <span>🎨</span> Creative Specialties
-              </h4>
+              <div className="flex items-center justify-between mb-6 pb-4 border-b border-[#D8E1EE]/[0.08]">
+                <h4 className="text-sm font-semibold tracking-wide text-[#F4F6FA] uppercase">
+                  Creative Specialties
+                </h4>
+                <span className="font-mono text-[11px] text-[#38F2FF]">01 // DESIGN</span>
+              </div>
               <div className="space-y-5">
                 {about.creativeSkills.map((skill, index) => (
                   <div key={index}>
-                    <div className="flex justify-between mb-2 text-sm font-semibold">
-                      <span className="text-gray-200">{skill.name}</span>
-                      <span className="text-purple-400">{skill.level}%</span>
+                    <div className="flex justify-between items-baseline mb-2 text-sm">
+                      <span className="text-[#D8E1EE] font-medium">{skill.name}</span>
+                      <span className="font-mono text-xs text-[#38F2FF]">{skill.level}%</span>
                     </div>
-                    <div className="w-full bg-slate-900 rounded-full h-2.5 overflow-hidden border border-white/5">
+                    <div className="w-full bg-[#D8E1EE]/[0.08] h-[3px] rounded-full overflow-hidden">
                       <motion.div
-                        className="h-full bg-gradient-to-r from-purple-500 to-pink-500 rounded-full"
+                        className="h-full bg-gradient-to-r from-[#38F2FF] to-[#D8E1EE] rounded-full shadow-[0_0_10px_rgba(56,242,255,0.5)]"
                         initial={{ width: 0 }}
                         whileInView={{ width: `${skill.level}%` }}
-                        transition={{ duration: 1.2, ease: 'easeOut' }}
+                        transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
                         viewport={{ once: true }}
                       />
                     </div>
@@ -81,30 +102,33 @@ export default function About() {
               </div>
             </motion.div>
 
-            {/* Technical Skills Card */}
+            {/* Technical Skills */}
             <motion.div
-              className="glass-panel rounded-2xl p-6 border border-white/5 shadow-xl"
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8, delay: 0.1 }}
+              className="rounded-2xl chrome-card p-6 md:p-7"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.1 }}
               viewport={{ once: true }}
             >
-              <h4 className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-rose-400 mb-6 flex items-center gap-2">
-                <span>🖨️</span> Technical & Prepress
-              </h4>
+              <div className="flex items-center justify-between mb-6 pb-4 border-b border-[#D8E1EE]/[0.08]">
+                <h4 className="text-sm font-semibold tracking-wide text-[#F4F6FA] uppercase">
+                  Technical &amp; Prepress
+                </h4>
+                <span className="font-mono text-[11px] text-[#D4FF00]">02 // PRODUCTION</span>
+              </div>
               <div className="space-y-5">
                 {about.technicalSkills.map((skill, index) => (
                   <div key={index}>
-                    <div className="flex justify-between mb-2 text-sm font-semibold">
-                      <span className="text-gray-200">{skill.name}</span>
-                      <span className="text-pink-400">{skill.level}%</span>
+                    <div className="flex justify-between items-baseline mb-2 text-sm">
+                      <span className="text-[#D8E1EE] font-medium">{skill.name}</span>
+                      <span className="font-mono text-xs text-[#D4FF00]">{skill.level}%</span>
                     </div>
-                    <div className="w-full bg-slate-900 rounded-full h-2.5 overflow-hidden border border-white/5">
+                    <div className="w-full bg-[#D8E1EE]/[0.08] h-[3px] rounded-full overflow-hidden">
                       <motion.div
-                        className="h-full bg-gradient-to-r from-pink-500 to-rose-500 rounded-full"
+                        className="h-full bg-gradient-to-r from-[#D4FF00] to-[#38F2FF] rounded-full shadow-[0_0_10px_rgba(212,255,0,0.45)]"
                         initial={{ width: 0 }}
                         whileInView={{ width: `${skill.level}%` }}
-                        transition={{ duration: 1.2, ease: 'easeOut' }}
+                        transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
                         viewport={{ once: true }}
                       />
                     </div>
@@ -115,59 +139,71 @@ export default function About() {
           </div>
         </div>
 
-        {/* Timeline (Education & Experience) */}
-        <div className="mt-36">
-          <motion.h3
-            className="text-4xl font-bold text-center text-white mb-20"
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-          >
-            {about.timelineHeading}
-          </motion.h3>
+        {/* Editorial Timeline Ledger */}
+        <div>
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+            <div>
+              <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#8D96A8] mb-2">
+                Chronology
+              </div>
+              <h3 className="text-2xl md:text-3xl font-semibold tracking-[-0.02em] text-chrome">
+                {about.timelineHeading}
+              </h3>
+            </div>
+            <div className="flex items-center gap-4 font-mono text-[11px] text-[#8D96A8]">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#D4FF00]" />
+                Experience
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#38F2FF]" />
+                Education
+              </span>
+            </div>
+          </div>
 
-          <div className="max-w-3xl mx-auto space-y-0">
+          <div className="border-y border-[#D8E1EE]/[0.1] divide-y divide-[#D8E1EE]/[0.08]">
             {about.timelineItems.map((item, index) => (
               <motion.div
                 key={index}
-                className="flex gap-8 md:gap-12"
-                initial={{ opacity: 0, y: 35 }}
+                initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: index * 0.08, ease: 'easeOut' }}
-                viewport={{ once: true }}
+                whileHover={{ x: 4 }}
+                transition={{ duration: 0.45, delay: index * 0.04, ease: [0.22, 1, 0.36, 1] }}
+                viewport={{ once: true, amount: 0.15 }}
+                className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 py-6 px-3 -mx-3 rounded-xl hover:bg-[#D8E1EE]/[0.03] transition-colors"
               >
-                <div className="flex flex-col items-center flex-shrink-0">
-                  <div
-                    className={`w-4 h-4 rounded-full border-2 bg-slate-950 flex items-center justify-center ${
-                      item.type === 'education'
-                        ? 'border-pink-500 shadow-[0_0_8px_rgba(236,72,153,0.8)]'
-                        : 'border-purple-500 shadow-[0_0_8px_rgba(168,85,247,0.8)]'
+                {/* Year & Type */}
+                <div className="lg:col-span-3 flex flex-row lg:flex-col items-center lg:items-start justify-between lg:justify-start gap-2">
+                  <span className="font-mono text-xs text-[#D8E1EE] tracking-tight">
+                    {item.year}
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] px-2.5 py-0.5 rounded-full border ${
+                      item.type === 'experience'
+                        ? 'text-[#D4FF00] border-[#D4FF00]/30 bg-[#D4FF00]/[0.07]'
+                        : 'text-[#38F2FF] border-[#38F2FF]/30 bg-[#38F2FF]/[0.07]'
                     }`}
-                  />
-                  {index !== about.timelineItems.length - 1 && (
-                    <div className="w-0.5 flex-grow bg-gradient-to-b from-purple-500/20 to-slate-800/10 my-2 min-h-[40px]" />
-                  )}
+                  >
+                    {item.type === 'experience' ? 'Work' : 'Education'}
+                  </span>
                 </div>
 
-                <div className="flex-grow pb-12">
-                  <div className="glass-panel p-6 rounded-2xl border border-white/5 hover:border-purple-500/30 transition-all duration-300 shadow-lg">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-                      <span className="text-xs font-bold font-mono tracking-widest text-purple-400 bg-purple-500/10 px-3 py-1 rounded-full w-fit">
-                        {item.year}
-                      </span>
-                      <span className="text-xs text-slate-400 font-semibold italic">
-                        {item.place}
-                      </span>
-                    </div>
+                {/* Role & Organization */}
+                <div className="lg:col-span-4">
+                  <h4 className="text-base md:text-lg font-semibold text-[#F4F6FA] leading-snug">
+                    {item.title}
+                  </h4>
+                  <p className="text-xs md:text-sm text-[#8D96A8] mt-1">
+                    {item.place}
+                  </p>
+                </div>
 
-                    <h4 className="text-xl font-bold text-white mb-2">
-                      {item.title}
-                    </h4>
-
-                    <p className="text-sm text-gray-400 leading-relaxed">
-                      {item.description}
-                    </p>
-                  </div>
+                {/* Description */}
+                <div className="lg:col-span-5">
+                  <p className="text-sm text-[#8D96A8] leading-relaxed">
+                    {item.description}
+                  </p>
                 </div>
               </motion.div>
             ))}

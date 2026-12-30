@@ -7,40 +7,31 @@ import Pagination from './Pagination';
 
 const ITEMS_PER_PAGE = 6;
 
-// --- Language Color Map ---
 const LANGUAGE_COLORS: Record<string, string> = {
-  TypeScript: '#3178c6',
-  JavaScript: '#f1e05a',
-  Python: '#3572A5',
-  HTML: '#e34c26',
-  CSS: '#563d7c',
-  Java: '#b07219',
-  'C#': '#178600',
-  Go: '#00ADD8',
-  Rust: '#dea584',
-  PHP: '#4F5D95',
-  Ruby: '#701516',
-  Swift: '#F05138',
-  Kotlin: '#A97BFF',
-  Dart: '#00B4AB',
-  Vue: '#41b883',
-  Shell: '#89e051',
+  TypeScript: '#38F2FF',
+  JavaScript: '#D4FF00',
+  Python: '#60A5FA',
+  HTML: '#FB7185',
+  CSS: '#A78BFA',
+  Java: '#FBBF24',
+  'C#': '#34D399',
+  Go: '#22D3EE',
+  Rust: '#FDBA74',
+  PHP: '#818CF8',
+  Ruby: '#F43F5E',
+  Swift: '#FB923C',
+  Kotlin: '#C084FC',
+  Dart: '#2DD4BF',
+  Vue: '#4ADE80',
+  Shell: '#A3E635',
 };
 
-function LanguageIcon({ language }: { language: string | null }) {
-  if (!language) {
-    return (
-      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z" />
-      </svg>
-    );
-  }
+function LanguageDot({ language }: { language: string | null }) {
   return (
     <span
-      className="w-3 h-3 rounded-full inline-block shadow-sm"
+      className="w-2 h-2 rounded-full inline-block flex-shrink-0"
       style={{
-        backgroundColor: LANGUAGE_COLORS[language] || '#8b8b8b',
-        boxShadow: `0 0 8px ${LANGUAGE_COLORS[language] || '#8b8b8b'}40`,
+        backgroundColor: (language && LANGUAGE_COLORS[language]) || '#8D96A8',
       }}
     />
   );
@@ -64,15 +55,13 @@ function ForkIcon() {
 
 function ExternalLinkIcon() {
   return (
-    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" />
-      <polyline points="15 3 21 3 21 9" />
-      <line x1="10" y1="14" x2="21" y2="3" />
+    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M7 17L17 7M17 7H7M17 7V17" />
     </svg>
   );
 }
 
-function GitHubIcon({ className = 'w-5 h-5' }: { className?: string }) {
+function GitHubIcon({ className = 'w-4 h-4' }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="currentColor">
       <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
@@ -107,16 +96,21 @@ function timeAgo(dateString: string): string {
   const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
 
   if (diffDays < 1) return 'Today';
-  if (diffDays === 1) return '1 day ago';
-  if (diffDays < 7) return `${diffDays} days ago`;
-  if (diffDays < 30) return `${Math.floor(diffDays / 7)} week${Math.floor(diffDays / 7) > 1 ? 's' : ''} ago`;
-  if (diffDays < 365) return `${Math.floor(diffDays / 30)} month${Math.floor(diffDays / 30) > 1 ? 's' : ''} ago`;
-  return `${Math.floor(diffDays / 365)} year${Math.floor(diffDays / 365) > 1 ? 's' : ''} ago`;
+  if (diffDays === 1) return '1d ago';
+  if (diffDays < 7) return `${diffDays}d ago`;
+  if (diffDays < 30) return `${Math.floor(diffDays / 7)}w ago`;
+  if (diffDays < 365) return `${Math.floor(diffDays / 30)}mo ago`;
+  return `${Math.floor(diffDays / 365)}y ago`;
 }
 
 function formatSize(sizeKB: number): string {
   if (sizeKB < 1024) return `${sizeKB} KB`;
   return `${(sizeKB / 1024).toFixed(1)} MB`;
+}
+
+function stripLeadingEmoji(text?: string): string {
+  if (!text) return '';
+  return text.replace(/^[\p{Emoji}\p{Extended_Pictographic}\uFE0F\u200D\s]+/gu, '').trim() || text;
 }
 
 export default function Portfolio() {
@@ -129,7 +123,6 @@ export default function Portfolio() {
   const [selectedFilter, setSelectedFilter] = useState<string>('All');
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [selectedRepo, setSelectedRepo] = useState<GitHubRepo | null>(null);
-  const [hoveredId, setHoveredId] = useState<number | null>(null);
   const sectionRef = useRef<HTMLElement | null>(null);
 
   const fetchRepos = useCallback(async () => {
@@ -154,7 +147,6 @@ export default function Portfolio() {
     fetchRepos();
   }, [fetchRepos]);
 
-  // Merge GitHub repos with CMS repoOverrides
   const repos = useMemo(() => {
     const overrideMap = new Map(repoOverrides.map((o) => [o.repo_name, o]));
 
@@ -209,13 +201,11 @@ export default function Portfolio() {
     [repos, selectedFilter]
   );
 
-  // Reset to page 1 when filter changes
   const handleFilterChange = (lang: string) => {
     setSelectedFilter(lang);
     setCurrentPage(1);
   };
 
-  // Keep currentPage in bounds if filteredRepos shrinks
   const totalPages = Math.max(1, Math.ceil(filteredRepos.length / ITEMS_PER_PAGE));
   const safePage = Math.min(currentPage, totalPages);
 
@@ -241,46 +231,49 @@ export default function Portfolio() {
     <section
       ref={sectionRef}
       id="portfolio"
-      className="py-32 md:py-40 px-6 lg:px-8 bg-slate-900/40 relative overflow-hidden scroll-mt-32"
+      className="py-24 md:py-32 px-6 lg:px-8 bg-[#080A11] relative border-b border-[#D8E1EE]/[0.08] scroll-mt-20"
     >
-      {/* Background ambient glows */}
-      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-purple-600/8 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-pink-600/8 rounded-full blur-[100px] pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto relative z-10">
-        {/* Section Header */}
+      <div className="max-w-7xl mx-auto">
+        {/* Editorial Section Header */}
         <motion.div
-          initial={{ opacity: 0, y: -20 }}
+          initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          viewport={{ once: true }}
-          className="text-center mb-20"
+          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+          viewport={{ once: true, amount: 0.2 }}
+          className="relative grid grid-cols-1 lg:grid-cols-12 gap-6 items-end pb-12 mb-12"
         >
-          <div className="inline-flex items-center gap-2.5 px-4 py-1.5 bg-purple-500/10 border border-purple-500/20 rounded-full mb-6">
-            <GitHubIcon className="w-4 h-4 text-purple-400" />
-            <span className="text-xs font-bold tracking-wider uppercase text-purple-300">
-              {githubConfig.badgeText}
-            </span>
-            <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse" />
+          <div className="lg:col-span-7">
+            <div className="flex flex-wrap items-center gap-3 mb-3">
+              <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#38F2FF] flex items-center gap-2">
+                <span>✦</span>
+                <span>02 // Code &amp; Systems</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#0B0D14] border border-[#D8E1EE]/[0.14] font-mono text-[10px] uppercase tracking-[0.12em] text-[#D8E1EE]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#D4FF00]" />
+                {githubConfig.badgeText}
+              </span>
+            </div>
+            <h2 className="text-4xl md:text-5xl font-semibold tracking-[-0.03em] text-chrome">
+              {githubConfig.heading}
+            </h2>
           </div>
-          <h2 className="text-5xl md:text-6xl font-bold mb-4 bg-clip-text text-transparent bg-gradient-to-r from-purple-400 via-pink-400 to-rose-400">
-            {githubConfig.heading}
-          </h2>
-          <div className="w-24 h-1 bg-gradient-to-r from-purple-500 to-pink-500 mx-auto mb-6 rounded-full" />
-          <p className="text-xl text-gray-400 max-w-2xl mx-auto">
-            {githubConfig.subtitle}
-          </p>
+          <div className="lg:col-span-5 flex flex-col lg:items-end gap-4">
+            <p className="text-sm md:text-base text-[#8D96A8] leading-relaxed lg:text-right">
+              {githubConfig.subtitle}
+            </p>
+          </div>
+          <motion.div
+            initial={{ scaleX: 0 }}
+            whileInView={{ scaleX: 1 }}
+            transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+            viewport={{ once: true }}
+            className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-[#38F2FF]/40 via-[#D8E1EE]/15 to-transparent origin-left"
+          />
         </motion.div>
 
-        {/* Filter Tabs */}
+        {/* Filter Bar */}
         {!loading && !error && (
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            viewport={{ once: true }}
-            className="flex flex-wrap justify-center gap-3 md:gap-4 mb-16"
-          >
+          <div className="flex flex-wrap items-center gap-2 mb-10">
             {languages.map((lang) => {
               const isActive = selectedFilter === lang;
               const count =
@@ -288,54 +281,43 @@ export default function Portfolio() {
                   ? repos.length
                   : repos.filter((r) => r.language === lang).length;
               return (
-                <motion.button
+                <button
                   key={lang}
+                  type="button"
                   onClick={() => handleFilterChange(lang)}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-300 border flex items-center gap-2 ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all duration-200 border flex items-center gap-2 ${
                     isActive
-                      ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white border-transparent shadow-lg shadow-purple-500/20'
-                      : 'bg-slate-800/40 text-gray-400 border-slate-700 hover:text-white hover:border-slate-500'
+                      ? 'bg-[#D4FF00] text-[#05060A] border-[#D4FF00] font-semibold shadow-[0_0_16px_rgba(212,255,0,0.28)]'
+                      : 'bg-[#0B0D14] text-[#8D96A8] border-[#D8E1EE]/[0.12] hover:text-[#F4F6FA] hover:border-[#38F2FF]/50'
                   }`}
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
                 >
-                  {lang !== 'All' && <LanguageIcon language={lang} />}
-                  {lang}
+                  {lang !== 'All' && <LanguageDot language={lang} />}
+                  <span>{lang}</span>
                   <span
-                    className={`text-[10px] px-1.5 py-0.5 rounded-md font-extrabold ${
-                      isActive
-                        ? 'bg-white/20 text-white'
-                        : 'bg-slate-700/60 text-slate-400'
+                    className={`font-mono text-[10px] ${
+                      isActive ? 'text-[#05060A]/65' : 'text-[#8D96A8]/65'
                     }`}
                   >
                     {count}
                   </span>
-                </motion.button>
+                </button>
               );
             })}
-          </motion.div>
+          </div>
         )}
 
         {/* Loading State */}
         {loading && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {[...Array(ITEMS_PER_PAGE)].map((_, i) => (
-              <div
-                key={i}
-                className="rounded-2xl glass-panel border border-white/5 p-6 animate-pulse"
-              >
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-10 h-10 rounded-xl bg-slate-700/50" />
-                  <div className="flex-1">
-                    <div className="h-4 w-32 bg-slate-700/50 rounded mb-2" />
-                    <div className="h-3 w-20 bg-slate-800/50 rounded" />
-                  </div>
-                </div>
-                <div className="h-3 w-full bg-slate-800/50 rounded mb-2" />
-                <div className="h-3 w-3/4 bg-slate-800/50 rounded mb-6" />
-                <div className="flex gap-2">
-                  <div className="h-5 w-16 bg-slate-800/50 rounded-md" />
-                  <div className="h-5 w-16 bg-slate-800/50 rounded-md" />
+              <div key={i} className="rounded-2xl chrome-card p-6 animate-pulse">
+                <div className="h-3 w-24 bg-[#D8E1EE]/[0.08] rounded mb-4" />
+                <div className="h-5 w-40 bg-[#D8E1EE]/[0.1] rounded mb-2" />
+                <div className="h-3 w-full bg-[#D8E1EE]/[0.06] rounded mb-2" />
+                <div className="h-3 w-2/3 bg-[#D8E1EE]/[0.06] rounded mb-6" />
+                <div className="flex gap-2 pt-4 border-t border-[#D8E1EE]/[0.08]">
+                  <div className="h-4 w-16 bg-[#D8E1EE]/[0.08] rounded" />
+                  <div className="h-4 w-12 bg-[#D8E1EE]/[0.08] rounded ml-auto" />
                 </div>
               </div>
             ))}
@@ -344,104 +326,59 @@ export default function Portfolio() {
 
         {/* Error State */}
         {error && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="text-center py-20"
-          >
-            <div className="w-20 h-20 mx-auto mb-6 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center">
-              <svg className="w-8 h-8 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <circle cx="12" cy="12" r="10" />
-                <line x1="12" y1="8" x2="12" y2="12" />
-                <line x1="12" y1="16" x2="12.01" y2="16" />
-              </svg>
-            </div>
-            <p className="text-gray-400 text-lg mb-4">{error}</p>
-            <motion.button
+          <div className="rounded-2xl chrome-card p-12 text-center">
+            <p className="text-[#8D96A8] text-sm mb-5">{error}</p>
+            <button
+              type="button"
               onClick={fetchRepos}
-              className="px-6 py-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-xl font-bold text-sm hover:shadow-lg hover:shadow-purple-500/20 transition-all"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
+              className="neon-volt-btn px-5 py-2.5 rounded-full text-xs font-semibold transition-all"
             >
-              Try Again
-            </motion.button>
-          </motion.div>
+              Retry Connection
+            </button>
+          </div>
         )}
 
-        {/* Repository Cards Grid (Paginated) */}
+        {/* Repository Grid */}
         {!loading && !error && (
           <>
-            <motion.div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" layout>
+            <motion.div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" layout>
               <AnimatePresence mode="popLayout">
                 {paginatedRepos.map((repo, index) => (
-                  <motion.div
+                  <motion.article
                     key={repo.id}
                     layout
-                    initial={{ opacity: 0, y: 20, scale: 0.95 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -10, scale: 0.95 }}
-                    transition={{ duration: 0.35, delay: index * 0.04 }}
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.96 }}
+                    transition={{ duration: 0.3, delay: index * 0.03 }}
                     onClick={() => setSelectedRepo(repo)}
-                    onMouseEnter={() => setHoveredId(repo.id)}
-                    onMouseLeave={() => setHoveredId(null)}
-                    className={`group cursor-pointer relative rounded-2xl glass-panel border shadow-xl hover:border-purple-500/40 transition-all duration-500 overflow-hidden ${
-                      repo.featured ? 'border-purple-500/25 bg-slate-900/50' : 'border-white/5'
+                    className={`group cursor-pointer rounded-2xl chrome-card chrome-card-hover p-6 flex flex-col justify-between ${
+                      repo.featured ? 'border-[#D4FF00]/25' : ''
                     }`}
                   >
-                    {/* Gradient top border accent */}
-                    <div
-                      className="absolute top-0 left-0 right-0 h-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                      style={{
-                        background: `linear-gradient(90deg, ${LANGUAGE_COLORS[repo.language || ''] || '#a855f7'}, #ec4899)`,
-                      }}
-                    />
-
-                    {/* Hover glow effect */}
-                    <div
-                      className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"
-                      style={{
-                        background: `radial-gradient(600px circle at ${
-                          hoveredId === repo.id ? '50% 0%' : '50% 50%'
-                        }, ${LANGUAGE_COLORS[repo.language || ''] || '#a855f7'}08, transparent 40%)`,
-                      }}
-                    />
-
-                    <div className="relative p-6">
-                      {/* Header: Icon + Name + Links */}
-                      <div className="flex items-start justify-between mb-4">
-                        <div className="flex items-center gap-3">
-                          <div
-                            className="w-10 h-10 rounded-xl flex items-center justify-center border border-white/10 shadow-lg transition-transform duration-300 group-hover:scale-110"
-                            style={{
-                              background: `linear-gradient(135deg, ${LANGUAGE_COLORS[repo.language || ''] || '#a855f7'}20, ${LANGUAGE_COLORS[repo.language || ''] || '#a855f7'}05)`,
-                            }}
-                          >
-                            <GitHubIcon className="w-5 h-5 text-gray-300 group-hover:text-white transition-colors" />
-                          </div>
-                          <div>
-                            {repo.customCategory && (
-                              <div className="text-[10px] font-extrabold uppercase tracking-wider text-purple-400 mb-1">
-                                {repo.customCategory}
-                              </div>
-                            )}
-                            <h3 className="text-base font-bold text-white group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-purple-300 group-hover:to-pink-300 transition-all duration-300 leading-tight">
-                              {repo.name}
-                            </h3>
-                            <span className="text-[11px] text-slate-500 font-mono">
-                              {repo.fullName}
+                    <div>
+                      {/* Top Meta Row */}
+                      <div className="flex items-center justify-between gap-2 mb-4">
+                        <div className="flex items-center gap-2 min-w-0">
+                          {repo.customCategory ? (
+                            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#D4FF00] truncate">
+                              {stripLeadingEmoji(repo.customCategory)}
                             </span>
-                          </div>
+                          ) : (
+                            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8D96A8]">
+                              Repository
+                            </span>
+                          )}
                         </div>
 
-                        {/* External links */}
-                        <div className="flex gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                        <div className="flex items-center gap-1.5">
                           {repo.homepage && (
                             <a
                               href={repo.homepage}
                               target="_blank"
                               rel="noopener noreferrer"
                               onClick={(e) => e.stopPropagation()}
-                              className="w-8 h-8 rounded-lg bg-slate-800/80 hover:bg-purple-500/30 flex items-center justify-center text-slate-400 hover:text-white transition-all border border-white/5"
+                              className="w-7 h-7 rounded-full bg-[#D8E1EE]/[0.06] hover:bg-[#38F2FF] text-[#8D96A8] hover:text-[#05060A] flex items-center justify-center transition-colors"
                               title="Live Demo"
                             >
                               <ExternalLinkIcon />
@@ -452,71 +389,74 @@ export default function Portfolio() {
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={(e) => e.stopPropagation()}
-                            className="w-8 h-8 rounded-lg bg-slate-800/80 hover:bg-purple-500/30 flex items-center justify-center text-slate-400 hover:text-white transition-all border border-white/5"
-                            title="View Source"
+                            className="w-7 h-7 rounded-full bg-[#D8E1EE]/[0.06] hover:bg-[#D4FF00] text-[#8D96A8] hover:text-[#05060A] flex items-center justify-center transition-colors"
+                            title="View on GitHub"
                           >
-                            <GitHubIcon className="w-4 h-4" />
+                            <GitHubIcon className="w-3.5 h-3.5" />
                           </a>
                         </div>
                       </div>
 
+                      {/* Title & Path */}
+                      <h3 className="text-lg font-semibold tracking-[-0.02em] text-[#F4F6FA] group-hover:text-[#38F2FF] transition-colors leading-snug mb-1">
+                        {repo.name}
+                      </h3>
+                      <p className="font-mono text-[11px] text-[#8D96A8]/70 truncate mb-3">
+                        {repo.fullName}
+                      </p>
+
                       {/* Description */}
-                      <p className="text-sm text-gray-400 mb-5 line-clamp-2 leading-relaxed min-h-[2.5rem]">
+                      <p className="text-sm text-[#8D96A8] leading-relaxed line-clamp-2 min-h-[2.75rem] mb-5">
                         {repo.description || 'No description provided.'}
                       </p>
 
                       {/* Topics */}
                       {repo.topics.length > 0 && (
                         <div className="flex flex-wrap gap-1.5 mb-5">
-                          {repo.topics.slice(0, 4).map((topic) => (
+                          {repo.topics.slice(0, 3).map((topic) => (
                             <span
                               key={topic}
-                              className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-purple-500/10 text-purple-300 border border-purple-500/15 rounded-md"
+                              className="px-2 py-0.5 font-mono text-[10px] text-[#D8E1EE]/85 bg-[#D8E1EE]/[0.04] border border-[#D8E1EE]/[0.1] rounded"
                             >
                               {topic}
                             </span>
                           ))}
                         </div>
                       )}
+                    </div>
 
-                      {/* Footer: Language + Stats */}
-                      <div className="flex items-center justify-between pt-4 border-t border-slate-800/80">
-                        <div className="flex items-center gap-2">
-                          {repo.language && (
-                            <>
-                              <LanguageIcon language={repo.language} />
-                              <span className="text-xs font-semibold text-gray-300">
-                                {repo.language}
-                              </span>
-                            </>
-                          )}
-                        </div>
+                    {/* Footer */}
+                    <div className="flex items-center justify-between pt-4 border-t border-[#D8E1EE]/[0.08] text-xs text-[#8D96A8]">
+                      <div className="flex items-center gap-2">
+                        {repo.language && (
+                          <>
+                            <LanguageDot language={repo.language} />
+                            <span className="font-medium text-[#D8E1EE]">{repo.language}</span>
+                          </>
+                        )}
+                      </div>
 
-                        <div className="flex items-center gap-4 text-xs text-slate-500">
-                          {repo.stars > 0 && (
-                            <span className="flex items-center gap-1 hover:text-amber-400 transition-colors">
-                              <StarIcon />
-                              {repo.stars}
-                            </span>
-                          )}
-                          {repo.forks > 0 && (
-                            <span className="flex items-center gap-1 hover:text-purple-400 transition-colors">
-                              <ForkIcon />
-                              {repo.forks}
-                            </span>
-                          )}
-                          <span className="text-[11px] text-slate-600">
-                            {timeAgo(repo.pushedAt)}
+                      <div className="flex items-center gap-3 font-mono text-[11px]">
+                        {repo.stars > 0 && (
+                          <span className="flex items-center gap-1">
+                            <StarIcon />
+                            {repo.stars}
                           </span>
-                        </div>
+                        )}
+                        {repo.forks > 0 && (
+                          <span className="flex items-center gap-1">
+                            <ForkIcon />
+                            {repo.forks}
+                          </span>
+                        )}
+                        <span className="text-[#8D96A8]/65">{timeAgo(repo.pushedAt)}</span>
                       </div>
                     </div>
-                  </motion.div>
+                  </motion.article>
                 ))}
               </AnimatePresence>
             </motion.div>
 
-            {/* Pagination */}
             <Pagination
               currentPage={safePage}
               totalItems={filteredRepos.length}
@@ -527,174 +467,120 @@ export default function Portfolio() {
           </>
         )}
 
-        {/* View All on GitHub CTA */}
+        {/* GitHub Archive Link */}
         {!loading && !error && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            viewport={{ once: true }}
-            className="text-center mt-12"
-          >
-            <motion.a
+          <div className="mt-10 flex justify-center">
+            <a
               href={`https://github.com/${githubConfig.username || 'diyoadisuta'}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-3 px-8 py-4 bg-slate-800/60 backdrop-blur border border-slate-700 hover:border-purple-500/50 text-gray-300 hover:text-white rounded-2xl font-bold tracking-wide transition-all duration-300 group"
-              whileHover={{ scale: 1.03, y: -2 }}
-              whileTap={{ scale: 0.98 }}
+              className="group inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-[#0B0D14] border border-[#D8E1EE]/[0.16] hover:border-[#38F2FF] hover:text-[#38F2FF] text-[#F4F6FA] text-xs font-mono uppercase tracking-[0.14em] transition-all"
             >
-              <GitHubIcon className="w-5 h-5 group-hover:text-purple-400 transition-colors" />
-              View All Repositories on GitHub
-              <svg
-                className="w-4 h-4 group-hover:translate-x-1 transition-transform"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <line x1="5" y1="12" x2="19" y2="12" />
-                <polyline points="12 5 19 12 12 19" />
-              </svg>
-            </motion.a>
-          </motion.div>
+              <GitHubIcon className="w-4 h-4" />
+              <span>View All on GitHub</span>
+              <span className="transition-transform duration-200 group-hover:translate-x-0.5">
+                &rarr;
+              </span>
+            </a>
+          </div>
         )}
       </div>
 
-      {/* Detail Modal */}
+      {/* Repository Detail Modal */}
       <AnimatePresence>
         {selectedRepo && (
           <motion.div
-            className="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 flex items-center justify-center p-4"
+            className="fixed inset-0 bg-[#040508]/88 backdrop-blur-md z-50 flex items-center justify-center p-4"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setSelectedRepo(null)}
           >
             <motion.div
-              className="bg-slate-900 border border-slate-800 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl overflow-hidden"
-              initial={{ scale: 0.95, y: 20 }}
+              className="chrome-card rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl"
+              initial={{ scale: 0.96, y: 12 }}
               animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.95, y: 20 }}
-              transition={{ type: 'spring', stiffness: 300, damping: 25 }}
+              exit={{ scale: 0.96, y: 12 }}
+              transition={{ duration: 0.2 }}
               onClick={(e) => e.stopPropagation()}
             >
-              <div
-                className="relative p-8 pb-6"
-                style={{
-                  background: `linear-gradient(135deg, ${LANGUAGE_COLORS[selectedRepo.language || ''] || '#a855f7'}15, transparent 60%)`,
-                }}
-              >
+              <div className="p-7 border-b border-[#D8E1EE]/[0.1] flex items-start justify-between gap-4">
+                <div>
+                  {selectedRepo.customCategory && (
+                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#D4FF00] block mb-2">
+                      {stripLeadingEmoji(selectedRepo.customCategory)}
+                    </span>
+                  )}
+                  <h3 className="text-2xl font-semibold tracking-[-0.02em] text-chrome">
+                    {selectedRepo.name}
+                  </h3>
+                  <p className="font-mono text-xs text-[#8D96A8] mt-1">
+                    {selectedRepo.fullName}
+                  </p>
+                </div>
                 <button
+                  type="button"
                   onClick={() => setSelectedRepo(null)}
-                  className="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-800/80 hover:bg-slate-700 text-white flex items-center justify-center border border-white/5 transition-colors focus:outline-none"
+                  className="w-8 h-8 rounded-full bg-[#D8E1EE]/[0.08] hover:bg-[#D4FF00] hover:text-[#05060A] text-[#D8E1EE] flex items-center justify-center transition-colors"
                   aria-label="Close Modal"
                 >
-                  ✕
+                  &times;
                 </button>
-
-                <div className="flex items-center gap-4 mb-4">
-                  <div
-                    className="w-14 h-14 rounded-2xl flex items-center justify-center border border-white/10 shadow-lg"
-                    style={{
-                      background: `linear-gradient(135deg, ${LANGUAGE_COLORS[selectedRepo.language || ''] || '#a855f7'}25, ${LANGUAGE_COLORS[selectedRepo.language || ''] || '#a855f7'}05)`,
-                    }}
-                  >
-                    <GitHubIcon className="w-7 h-7 text-white" />
-                  </div>
-                  <div>
-                    {selectedRepo.customCategory && (
-                      <span className="inline-block px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider bg-purple-500/20 text-purple-300 border border-purple-500/35 rounded-md mb-1.5">
-                        {selectedRepo.customCategory}
-                      </span>
-                    )}
-                    <h3 className="text-2xl font-extrabold text-white leading-tight">
-                      {selectedRepo.name}
-                    </h3>
-                    <span className="text-sm text-slate-500 font-mono">
-                      {selectedRepo.fullName}
-                    </span>
-                  </div>
-                </div>
-
-                <p className="text-sm text-gray-300 leading-relaxed">
-                  {selectedRepo.description || 'This repository does not have a description yet.'}
-                </p>
               </div>
 
-              <div className="p-8 pt-2 space-y-6">
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="p-7 space-y-6">
+                <p className="text-sm text-[#D8E1EE] leading-relaxed">
+                  {selectedRepo.description || 'This repository does not have a description yet.'}
+                </p>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-[#D8E1EE]/[0.1] border border-[#D8E1EE]/[0.1] rounded-xl overflow-hidden">
                   {[
-                    {
-                      label: 'Language',
-                      value: selectedRepo.language || 'N/A',
-                      icon: <LanguageIcon language={selectedRepo.language} />,
-                    },
-                    {
-                      label: 'Stars',
-                      value: selectedRepo.stars.toString(),
-                      icon: <StarIcon />,
-                    },
-                    {
-                      label: 'Forks',
-                      value: selectedRepo.forks.toString(),
-                      icon: <ForkIcon />,
-                    },
-                    {
-                      label: 'Size',
-                      value: formatSize(selectedRepo.size),
-                      icon: (
-                        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
-                          <path d="M4 20h16a2 2 0 002-2V8a2 2 0 00-2-2h-7.93a2 2 0 01-1.66-.9l-.82-1.2A2 2 0 007.93 3H4a2 2 0 00-2 2v13c0 1.1.9 2 2 2z" />
-                        </svg>
-                      ),
-                    },
+                    { label: 'Language', value: selectedRepo.language || 'N/A' },
+                    { label: 'Stars', value: selectedRepo.stars.toString() },
+                    { label: 'Forks', value: selectedRepo.forks.toString() },
+                    { label: 'Size', value: formatSize(selectedRepo.size) },
                   ].map((stat) => (
-                    <div
-                      key={stat.label}
-                      className="bg-slate-800/40 border border-slate-700/50 rounded-xl p-3 text-center"
-                    >
-                      <div className="flex items-center justify-center gap-1.5 text-slate-400 mb-1">
-                        {stat.icon}
-                        <span className="text-[10px] font-bold uppercase tracking-widest">
-                          {stat.label}
-                        </span>
-                      </div>
-                      <span className="text-sm font-bold text-white">{stat.value}</span>
+                    <div key={stat.label} className="bg-[#080A11] p-3.5">
+                      <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8D96A8] block mb-1">
+                        {stat.label}
+                      </span>
+                      <span className="text-sm font-semibold text-[#F4F6FA]">{stat.value}</span>
                     </div>
                   ))}
                 </div>
 
-                <div className="space-y-3 border-t border-slate-800 pt-5">
-                  <h4 className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-3">
-                    Timeline
-                  </h4>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    {[
-                      { label: 'Created', value: new Date(selectedRepo.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) },
-                      { label: 'Updated', value: timeAgo(selectedRepo.updatedAt) },
-                      { label: 'Last Push', value: timeAgo(selectedRepo.pushedAt) },
-                    ].map((item) => (
-                      <div key={item.label} className="text-sm">
-                        <span className="text-slate-500 text-xs font-semibold">{item.label}</span>
-                        <p className="text-gray-300 font-medium">{item.value}</p>
-                      </div>
-                    ))}
-                  </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                  {[
+                    {
+                      label: 'Created',
+                      value: new Date(selectedRepo.createdAt).toLocaleDateString('en-US', {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric',
+                      }),
+                    },
+                    { label: 'Updated', value: timeAgo(selectedRepo.updatedAt) },
+                    { label: 'Last Push', value: timeAgo(selectedRepo.pushedAt) },
+                  ].map((item) => (
+                    <div key={item.label}>
+                      <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8D96A8]">
+                        {item.label}
+                      </span>
+                      <p className="text-sm text-[#D8E1EE] mt-0.5">{item.value}</p>
+                    </div>
+                  ))}
                 </div>
 
                 {selectedRepo.topics.length > 0 && (
-                  <div className="border-t border-slate-800 pt-5">
-                    <h4 className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-3">
+                  <div className="pt-2">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8D96A8] block mb-2.5">
                       Topics
-                    </h4>
-                    <div className="flex flex-wrap gap-2">
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
                       {selectedRepo.topics.map((topic) => (
                         <span
                           key={topic}
-                          className="px-3 py-1 bg-purple-500/10 border border-purple-500/20 text-purple-300 text-xs font-bold rounded-lg"
+                          className="px-2.5 py-1 font-mono text-[11px] bg-[#D8E1EE]/[0.05] border border-[#D8E1EE]/[0.12] text-[#D8E1EE] rounded-md"
                         >
                           {topic}
                         </span>
@@ -703,25 +589,25 @@ export default function Portfolio() {
                   </div>
                 )}
 
-                <div className="flex flex-wrap gap-3 border-t border-slate-800 pt-6">
+                <div className="flex flex-wrap gap-3 pt-4 border-t border-[#D8E1EE]/[0.1]">
                   <a
                     href={selectedRepo.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex-1 min-w-[140px] flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-xl font-bold text-sm shadow-lg shadow-purple-500/20 hover:shadow-2xl hover:shadow-purple-500/40 hover:brightness-110 transition-all"
+                    className="neon-volt-btn flex-1 min-w-[140px] flex items-center justify-center gap-2 px-5 py-3 rounded-full text-xs font-semibold transition-all"
                   >
                     <GitHubIcon className="w-4 h-4" />
-                    View Source Code
+                    <span>View Source Code</span>
                   </a>
                   {selectedRepo.homepage && (
                     <a
                       href={selectedRepo.homepage}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex-1 min-w-[140px] flex items-center justify-center gap-2 px-6 py-3 bg-slate-800/60 border border-slate-700 hover:border-pink-500/50 text-gray-300 hover:text-white rounded-xl font-bold text-sm transition-all"
+                      className="flex-1 min-w-[140px] flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-transparent border border-[#D8E1EE]/[0.18] hover:border-[#38F2FF] hover:text-[#38F2FF] text-[#F4F6FA] text-xs font-semibold transition-colors"
                     >
                       <ExternalLinkIcon />
-                      Live Demo
+                      <span>Live Demo</span>
                     </a>
                   )}
                 </div>

@@ -8,43 +8,66 @@ function renderServiceIcon(iconKey: ServiceIconKey) {
   switch (iconKey) {
     case 'box':
       return (
-        <svg className="w-12 h-12 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 3v8" opacity={0.3} />
+        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={1.5}
+            d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
+          />
         </svg>
       );
     case 'palette':
       return (
-        <svg className="w-12 h-12 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m11.314 11.314l.707.707M12 8a4 4 0 100 8 4 4 0 000-8z" />
-          <circle cx="12" cy="12" r="2" fill="currentColor" opacity={0.5} />
+        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={1.5}
+            d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m11.314 11.314l.707.707M12 8a4 4 0 100 8 4 4 0 000-8z"
+          />
         </svg>
       );
     case 'layout':
       return (
-        <svg className="w-12 h-12 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 5a1 1 0 011-1h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5z" />
+        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={1.5}
+            d="M4 5a1 1 0 011-1h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5z"
+          />
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 4v16M15 4v16M4 10h16" />
         </svg>
       );
     case 'target':
       return (
-        <svg className="w-12 h-12 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <circle cx="12" cy="12" r="5" strokeWidth={1.5} />
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 2v20M2 12h20" />
         </svg>
       );
     case 'bulb':
       return (
-        <svg className="w-12 h-12 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={1.5}
+            d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"
+          />
         </svg>
       );
     case 'pen':
     default:
       return (
-        <svg className="w-12 h-12 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={1.5}
+            d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
+          />
         </svg>
       );
   }
@@ -54,112 +77,102 @@ export default function Services() {
   const { content } = useCms();
   const { services } = content;
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-        delayChildren: 0.1,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.6, ease: [0.25, 1, 0.5, 1] as const },
-    },
-  };
-
   return (
-    <section id="services" className="py-32 md:py-40 px-6 lg:px-8 bg-slate-900/60 relative overflow-hidden scroll-mt-32">
-      <div className="absolute top-1/3 left-1/4 w-[400px] h-[400px] bg-purple-600/5 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-1/3 right-1/4 w-[500px] h-[500px] bg-pink-600/5 rounded-full blur-[140px] pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto relative z-10">
+    <section
+      id="services"
+      className="py-24 md:py-32 px-6 lg:px-8 bg-[#080A11] relative border-b border-[#D8E1EE]/[0.08] scroll-mt-20"
+    >
+      <div className="max-w-7xl mx-auto">
+        {/* Editorial Section Header */}
         <motion.div
-          initial={{ opacity: 0, y: -20 }}
+          initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          viewport={{ once: true }}
-          className="text-center mb-28"
+          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+          viewport={{ once: true, amount: 0.2 }}
+          className="relative grid grid-cols-1 lg:grid-cols-12 gap-6 items-end pb-12 mb-16"
         >
-          <h2 className="text-5xl md:text-6xl font-bold mb-4 bg-clip-text text-transparent bg-gradient-to-r from-purple-400 via-pink-400 to-rose-400">
-            {services.heading}
-          </h2>
-          <div className="w-24 h-1 bg-gradient-to-r from-purple-500 to-pink-500 mx-auto mb-6 rounded-full" />
-          <p className="text-xl text-gray-400 max-w-2xl mx-auto">
-            {services.subtitle}
-          </p>
+          <div className="lg:col-span-7">
+            <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#38F2FF] mb-3 flex items-center gap-2">
+              <span>✦</span>
+              <span>04 // Capabilities</span>
+            </div>
+            <h2 className="text-4xl md:text-5xl font-semibold tracking-[-0.03em] text-chrome">
+              {services.heading}
+            </h2>
+          </div>
+          <div className="lg:col-span-5">
+            <p className="text-sm md:text-base text-[#8D96A8] leading-relaxed">
+              {services.subtitle}
+            </p>
+          </div>
+          <motion.div
+            initial={{ scaleX: 0 }}
+            whileInView={{ scaleX: 1 }}
+            transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+            viewport={{ once: true }}
+            className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-[#38F2FF]/40 via-[#D8E1EE]/15 to-transparent origin-left"
+          />
         </motion.div>
 
-        <motion.div
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12 lg:gap-16"
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-        >
+        {/* Architectural Chrome 1px Hairline Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-[#D8E1EE]/[0.1] border border-[#D8E1EE]/[0.12] rounded-2xl overflow-hidden shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
           {services.items.map((service, index) => (
             <motion.div
               key={index}
-              className="glass-panel glass-panel-hover rounded-2xl p-8 shadow-xl hover:shadow-2xl relative overflow-hidden flex flex-col justify-between"
-              variants={itemVariants}
-              whileHover={{ y: -8 }}
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: index * 0.05 }}
+              viewport={{ once: true }}
+              className="group bg-[#0B0D14] hover:bg-[#111522] transition-colors duration-300 p-8 flex flex-col justify-between"
             >
-              <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 via-transparent to-pink-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-
               <div>
-                <div className="flex justify-between items-start mb-6">
-                  <motion.div
-                    className="p-4 rounded-xl bg-slate-800/80 border border-slate-700/50 shadow-inner relative"
-                    whileHover={{ scale: 1.1, rotate: 5 }}
-                    transition={{ type: 'spring', stiffness: 400, damping: 15 }}
-                  >
+                <div className="flex items-center justify-between mb-8">
+                  <div className="w-11 h-11 rounded-xl bg-[#D8E1EE]/[0.04] border border-[#D8E1EE]/[0.12] flex items-center justify-center text-[#D8E1EE] group-hover:text-[#D4FF00] group-hover:border-[#D4FF00]/40 group-hover:scale-105 group-hover:-rotate-3 transition-all duration-300">
                     {renderServiceIcon(service.iconKey)}
-                    <div className={`absolute inset-0 bg-gradient-to-br ${service.color} opacity-10 blur-md rounded-xl`} />
-                  </motion.div>
-
-                  <span className="text-4xl font-extrabold text-slate-800/40 select-none">
+                  </div>
+                  <span className="font-mono text-xs text-[#8D96A8]/55 group-hover:text-[#38F2FF] transition-colors">
                     {String(index + 1).padStart(2, '0')}
                   </span>
                 </div>
 
-                <h3 className="text-2xl font-bold text-white mb-3 tracking-wide">
+                <h3 className="text-xl font-semibold tracking-[-0.02em] text-[#F4F6FA] mb-3">
                   {service.title}
                 </h3>
 
-                <p className="text-gray-400 mb-8 text-sm leading-relaxed min-h-[72px]">
+                <p className="text-sm text-[#8D96A8] leading-relaxed mb-7">
                   {service.description}
                 </p>
 
-                <div className="space-y-4 mb-10">
+                <div className="flex flex-wrap gap-1.5 mb-8">
                   {service.features.map((feature, idx) => (
-                    <div
+                    <span
                       key={idx}
-                      className="flex items-center text-gray-300 bg-slate-800/30 p-2 px-3 rounded-lg border border-slate-800/50"
+                      className="px-2.5 py-1 text-[11px] font-mono text-[#D8E1EE]/85 bg-[#D8E1EE]/[0.04] border border-[#D8E1EE]/[0.09] rounded-md"
                     >
-                      <span className={`w-2 h-2 bg-gradient-to-r ${service.color} rounded-full mr-3 shadow-lg`} />
-                      <span className="text-xs font-semibold tracking-wide text-gray-300">{feature}</span>
-                    </div>
+                      {feature}
+                    </span>
                   ))}
                 </div>
               </div>
 
-              <motion.a
+              <a
                 href="#contact"
-                className={`block text-center w-full py-3.5 px-6 rounded-xl font-bold text-sm tracking-wider uppercase bg-gradient-to-r ${service.color} text-white shadow-lg hover:shadow-xl transition-all duration-300 hover:brightness-110 border border-white/10`}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
+                className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.14em] text-[#D8E1EE] group-hover:text-[#D4FF00] transition-colors pt-4 border-t border-[#D8E1EE]/[0.08]"
               >
-                Inquire Service
-              </motion.a>
+                <span>Inquire Service</span>
+                <svg
+                  className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <path d="M5 12h14M13 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </a>
             </motion.div>
           ))}
-        </motion.div>
+        </div>
       </div>
     </section>
   );

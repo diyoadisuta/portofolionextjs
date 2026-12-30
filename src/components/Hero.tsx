@@ -1,102 +1,123 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { motion, useScroll, useTransform } from 'framer-motion';
+import { useRef } from 'react';
 import { useCms } from './CmsProvider';
+
+const EASE_OUT_EXPO = [0.22, 1, 0.36, 1] as const;
 
 export default function Hero() {
   const { content } = useCms();
   const { hero } = content;
+  const sectionRef = useRef<HTMLElement | null>(null);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  });
+
+  const portraitY = useTransform(scrollYProgress, [0, 1], [0, -36]);
+  const portraitScale = useTransform(scrollYProgress, [0, 1], [1, 0.97]);
 
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
       transition: {
-        staggerChildren: 0.15,
-        delayChildren: 0.2,
+        staggerChildren: 0.09,
+        delayChildren: 0.08,
       },
     },
   };
 
   const itemVariants = {
-    hidden: { opacity: 0, y: 30 },
+    hidden: { opacity: 0, y: 18 },
     visible: {
       opacity: 1,
       y: 0,
-      transition: { duration: 0.8, ease: [0.25, 1, 0.5, 1] as const },
+      transition: { duration: 0.7, ease: EASE_OUT_EXPO },
     },
   };
 
   return (
     <section
+      ref={sectionRef}
       id="home"
-      className="min-h-screen w-full relative overflow-hidden flex flex-col justify-center pt-40 pb-32 lg:pt-48 lg:pb-40 scroll-mt-32"
+      className="min-h-screen w-full relative overflow-hidden flex flex-col justify-center pt-32 pb-20 lg:pt-36 lg:pb-24 border-b border-[#D8E1EE]/[0.08]"
     >
-      {/* Dynamic Animated Ambient Glows */}
-      <motion.div
-        className="absolute top-1/4 right-0 w-96 h-96 bg-purple-500 opacity-20 blur-3xl rounded-full"
-        animate={{
-          x: [0, 80, -40, 0],
-          y: [0, -50, 60, 0],
-          scale: [1, 1.15, 0.9, 1],
-        }}
-        transition={{
-          duration: 12,
-          repeat: Infinity,
-          repeatType: 'mirror',
-          ease: 'easeInOut',
-        }}
-      />
-      <motion.div
-        className="absolute bottom-1/4 left-0 w-[450px] h-[450px] bg-pink-500 opacity-15 blur-[120px] rounded-full"
-        animate={{
-          x: [0, -60, 80, 0],
-          y: [0, 80, -50, 0],
-          scale: [1, 0.9, 1.1, 1],
-        }}
-        transition={{
-          duration: 15,
-          repeat: Infinity,
-          repeatType: 'mirror',
-          ease: 'easeInOut',
+      {/* Y2K Cyber Grid with radial vignette */}
+      <div
+        className="absolute inset-0 bg-studio-grid pointer-events-none"
+        style={{
+          maskImage: 'radial-gradient(ellipse 78% 68% at 50% 42%, black 25%, transparent 100%)',
+          WebkitMaskImage:
+            'radial-gradient(ellipse 78% 68% at 50% 42%, black 25%, transparent 100%)',
         }}
       />
 
-      <div className="max-w-7xl mx-auto px-6 lg:px-8 w-full relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
-        {/* Left Column: Context / Text */}
+      {/* Restrained high-fashion Y2K rim light */}
+      <div className="pointer-events-none absolute -top-24 right-[8%] w-[420px] h-[420px] rounded-full bg-[#38F2FF]/[0.06] blur-[120px]" />
+      <div className="pointer-events-none absolute bottom-0 left-[12%] w-[360px] h-[360px] rounded-full bg-[#D4FF00]/[0.045] blur-[120px]" />
+
+      <div className="max-w-7xl mx-auto px-6 lg:px-8 w-full relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-12 items-center">
+        {/* Left Column: Classic Editorial + Y2K Chrome */}
         <motion.div
-          className="text-left space-y-8"
+          className="lg:col-span-7 text-left space-y-7"
           variants={containerVariants}
           initial="hidden"
           animate="visible"
         >
+          {/* Top Chrome Eyebrow */}
           <motion.div
-            className="inline-flex items-center gap-2 px-3 py-1 bg-purple-500/10 border border-purple-500/30 rounded-full"
+            className="flex flex-wrap items-center gap-3"
             variants={itemVariants}
           >
-            <span className="w-2 h-2 bg-purple-400 rounded-full animate-ping" />
-            <span className="text-xs font-semibold tracking-wider uppercase text-purple-300">
-              {hero.badge}
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#0B0D14] border border-[#D8E1EE]/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
+              <span className="text-[#D4FF00] text-[10px]">✦</span>
+              <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#D8E1EE]">
+                {hero.badge}
+              </span>
+            </div>
+            <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#38F2FF]/80">
+              PRINT // PACKAGING // CODE
             </span>
           </motion.div>
 
-          <motion.h1
-            className="text-5xl md:text-7xl font-extrabold tracking-tight leading-[1.1] bg-clip-text text-transparent bg-gradient-to-r from-white via-purple-300 to-pink-400"
-            variants={itemVariants}
-          >
-            {hero.firstName} <br />
-            {hero.lastName}
-          </motion.h1>
+          {/* Masked Display Name: Chrome Sans + Classic Italic Serif */}
+          <h1 className="text-5xl sm:text-6xl lg:text-[5.4rem] font-semibold tracking-[-0.04em] leading-[0.96]">
+            <span className="block overflow-hidden pb-1">
+              <motion.span
+                className="block text-chrome"
+                initial={{ y: '105%', opacity: 0 }}
+                animate={{ y: '0%', opacity: 1 }}
+                transition={{ duration: 0.85, delay: 0.12, ease: EASE_OUT_EXPO }}
+              >
+                {hero.firstName}
+              </motion.span>
+            </span>
+            <span className="block overflow-hidden pb-2">
+              <motion.span
+                className="block font-editorial italic font-normal text-[#F4F6FA] tracking-[-0.01em]"
+                initial={{ y: '105%', opacity: 0 }}
+                animate={{ y: '0%', opacity: 1 }}
+                transition={{ duration: 0.85, delay: 0.22, ease: EASE_OUT_EXPO }}
+              >
+                {hero.lastName}
+              </motion.span>
+            </span>
+          </h1>
 
-          <motion.h2
-            className="text-2xl md:text-3xl font-medium text-pink-300/90"
+          {/* Subtitle */}
+          <motion.p
+            className="text-lg sm:text-xl font-medium text-[#D8E1EE] tracking-[-0.01em]"
             variants={itemVariants}
           >
             {hero.subtitle}
-          </motion.h2>
+          </motion.p>
 
+          {/* Bio */}
           <motion.p
-            className="text-base md:text-lg text-gray-400 leading-relaxed max-w-xl"
+            className="text-sm sm:text-base text-[#8D96A8] leading-relaxed max-w-xl"
             variants={itemVariants}
           >
             {hero.bio}
@@ -104,107 +125,125 @@ export default function Hero() {
 
           {/* CTA Buttons */}
           <motion.div
-            className="flex flex-wrap gap-4 pt-4"
+            className="flex flex-wrap items-center gap-3.5 pt-2"
             variants={itemVariants}
           >
             <motion.a
               href={hero.primaryCtaHref}
-              className="px-8 py-4 bg-gradient-to-r from-purple-500 via-pink-500 to-rose-500 text-white rounded-xl font-bold tracking-wide shadow-lg shadow-purple-500/20 hover:shadow-2xl hover:shadow-purple-500/40 hover:brightness-110 hover:-translate-y-0.5 transition-all duration-300"
-              whileHover={{ scale: 1.03 }}
+              whileHover={{ y: -2 }}
               whileTap={{ scale: 0.98 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+              className="neon-volt-btn group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full text-sm font-semibold tracking-tight transition-all duration-200"
             >
-              {hero.primaryCtaLabel}
+              <span>{hero.primaryCtaLabel}</span>
+              <svg
+                className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+              >
+                <path d="M7 17L17 7M17 7H7M17 7V17" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
             </motion.a>
             <motion.a
               href={hero.secondaryCtaHref}
-              className="px-8 py-4 bg-slate-900/50 backdrop-blur border border-slate-700 hover:border-pink-500/50 text-gray-300 hover:text-white rounded-xl font-bold tracking-wide transition-all duration-300 hover:-translate-y-0.5"
-              whileHover={{ scale: 1.03 }}
+              whileHover={{ y: -2 }}
               whileTap={{ scale: 0.98 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#0B0D14]/80 border border-[#D8E1EE]/[0.2] hover:border-[#38F2FF] hover:text-[#38F2FF] text-[#F4F6FA] text-sm font-medium shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] transition-all duration-200"
             >
               {hero.secondaryCtaLabel}
             </motion.a>
           </motion.div>
+
+          {/* Discipline Spec Strip */}
+          <motion.div
+            className="pt-8 mt-4 border-t border-[#D8E1EE]/[0.1] grid grid-cols-3 gap-6 max-w-lg"
+            variants={itemVariants}
+          >
+            <div>
+              <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#8D96A8] mb-1">
+                01 // Prepress
+              </div>
+              <div className="text-xs sm:text-sm font-medium text-[#F4F6FA]">
+                CMYK &amp; Spot Color
+              </div>
+            </div>
+            <div>
+              <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#8D96A8] mb-1">
+                02 // Visuals
+              </div>
+              <div className="text-xs sm:text-sm font-medium text-[#F4F6FA]">
+                Packaging &amp; Brand
+              </div>
+            </div>
+            <div>
+              <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#8D96A8] mb-1">
+                03 // Systems
+              </div>
+              <div className="text-xs sm:text-sm font-medium text-[#F4F6FA]">
+                Full-Stack Web
+              </div>
+            </div>
+          </motion.div>
         </motion.div>
 
-        {/* Right Column: Profile Photo */}
+        {/* Right Column: Chrome-Framed Editorial Portrait with Parallax */}
         <motion.div
-          className="relative lg:block"
-          initial={{ opacity: 0, x: 50, scale: 0.95 }}
-          animate={{ opacity: 1, x: 0, scale: 1 }}
-          transition={{ duration: 1, delay: 0.4, ease: [0.25, 1, 0.5, 1] as const }}
+          className="lg:col-span-5 relative"
+          initial={{ opacity: 0, y: 28 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.85, delay: 0.25, ease: EASE_OUT_EXPO }}
+          style={{ y: portraitY, scale: portraitScale }}
         >
           <div className="relative max-w-md mx-auto">
-            <motion.div
-              className="absolute inset-0 bg-gradient-to-br from-purple-500/30 via-pink-500/20 to-rose-500/30 rounded-3xl blur-[60px] scale-110"
-              animate={{
-                scale: [1.1, 1.2, 1.1],
-                opacity: [0.6, 0.8, 0.6],
-              }}
-              transition={{
-                duration: 6,
-                repeat: Infinity,
-                repeatType: 'mirror',
-                ease: 'easeInOut',
-              }}
-            />
+            {/* Y2K Precision Crop Ticks */}
+            <div className="hidden sm:block absolute -top-3 -left-3 w-4 h-4 border-t border-l border-[#D4FF00]/60 pointer-events-none" />
+            <div className="hidden sm:block absolute -top-3 -right-3 w-4 h-4 border-t border-r border-[#38F2FF]/60 pointer-events-none" />
+            <div className="hidden sm:block absolute -bottom-3 -left-3 w-4 h-4 border-b border-l border-[#38F2FF]/60 pointer-events-none" />
+            <div className="hidden sm:block absolute -bottom-3 -right-3 w-4 h-4 border-b border-r border-[#D4FF00]/60 pointer-events-none" />
 
-            <div className="relative p-[3px] rounded-3xl bg-gradient-to-br from-purple-500 via-pink-500 to-rose-500 shadow-2xl shadow-purple-500/20">
-              <div className="rounded-[calc(1.5rem-3px)] overflow-hidden bg-slate-950">
+            <motion.div
+              whileHover={{ y: -4 }}
+              transition={{ type: 'spring', stiffness: 300, damping: 26 }}
+              className="rounded-2xl chrome-card p-2.5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.85),0_0_40px_-18px_rgba(56,242,255,0.2)]"
+            >
+              <div className="rounded-xl overflow-hidden bg-[#111522] relative border border-[#D8E1EE]/[0.08]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={hero.photoUrl}
                   alt={`${hero.firstName} ${hero.lastName}`}
-                  className="w-full aspect-[3/4] object-cover object-top"
+                  className="w-full aspect-[4/5] object-cover object-top"
                   loading="eager"
                 />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#05060A]/60 via-transparent to-transparent pointer-events-none" />
               </div>
-            </div>
 
-            <div className="absolute -top-3 -left-3 w-8 h-8 border-t-2 border-l-2 border-purple-400/50 rounded-tl-xl" />
-            <div className="absolute -top-3 -right-3 w-8 h-8 border-t-2 border-r-2 border-pink-400/50 rounded-tr-xl" />
-            <div className="absolute -bottom-3 -left-3 w-8 h-8 border-b-2 border-l-2 border-pink-400/50 rounded-bl-xl" />
-            <div className="absolute -bottom-3 -right-3 w-8 h-8 border-b-2 border-r-2 border-purple-400/50 rounded-br-xl" />
+              {/* Chrome Proof Footer Bar */}
+              <div className="mt-2.5 px-2.5 py-2 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <span className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#D4FF00] opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[#D4FF00]" />
+                  </span>
+                  <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#D8E1EE]">
+                    {hero.statusText}
+                  </span>
+                </div>
 
-            <motion.div
-              className="absolute -bottom-4 left-1/2 -translate-x-1/2 glass-panel px-5 py-2.5 rounded-2xl border border-white/10 shadow-xl flex items-center gap-2.5"
-              animate={{ y: [0, -4, 0] }}
-              transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-            >
-              <span className="w-2.5 h-2.5 bg-emerald-400 rounded-full animate-pulse shadow-lg shadow-emerald-400/50" />
-              <span className="text-xs font-bold text-gray-300 tracking-wide whitespace-nowrap">
-                {hero.statusText}
-              </span>
+                {/* CMYK Registration Swatches */}
+                <div className="flex items-center gap-1.5" aria-hidden="true" title="CMYK Color Profile">
+                  <span className="w-2 h-2 rounded-full bg-[#38F2FF]" />
+                  <span className="w-2 h-2 rounded-full bg-fuchsia-400" />
+                  <span className="w-2 h-2 rounded-full bg-[#D4FF00]" />
+                  <span className="w-2 h-2 rounded-full bg-[#F4F6FA]" />
+                </div>
+              </div>
             </motion.div>
           </div>
         </motion.div>
       </div>
-
-      {/* Down Arrow Indicator */}
-      <motion.div
-        className="absolute bottom-8 left-1/2 transform -translate-x-1/2 cursor-pointer z-10"
-        animate={{ y: [0, 8, 0] }}
-        transition={{
-          duration: 2,
-          repeat: Infinity,
-          ease: 'easeInOut',
-        }}
-      >
-        <a href="#about" aria-label="Scroll Down">
-          <svg
-            className="w-6 h-6 text-purple-400 hover:text-pink-400 transition-colors"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M19 14l-7 7m0 0l-7-7m7 7V3"
-            />
-          </svg>
-        </a>
-      </motion.div>
     </section>
   );
 }
